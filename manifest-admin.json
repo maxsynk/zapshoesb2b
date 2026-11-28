@@ -1,0 +1,14 @@
+{
+  "id": "/zapshoesb2b/admin.html",
+  "name": "ZAP SHOES — Administração",
+  "short_name": "ZAP Admin",
+  "start_url": "admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0612",
+  "theme_color": "#a855f7",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
