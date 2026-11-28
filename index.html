@@ -6,13 +6,6 @@
 <title>ZAP SHOES — CRM</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23a855f7'/><text x='50' y='68' font-size='60' font-weight='900' text-anchor='middle' fill='white' font-family='Arial'>Z</text></svg>">
 <meta name="theme-color" content="#a855f7">
-<!-- ===== INÍCIO: PWA ADMIN ===== -->
-<link rel="manifest" href="manifest-admin.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ZAP Admin">
-<!-- ===== FIM: PWA ADMIN ===== -->  
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -368,6 +361,15 @@
   body.tema-mono .login-logo span, body.tema-mono .rodape-titulo span { text-shadow: none; }
   body.tema-mono-claro .login-logo, body.tema-mono-claro .rodape-titulo, body.tema-mono-claro .brand-name .b1, body.tema-mono-claro .card h3, body.tema-mono-claro .tab.active { text-shadow: none; }
 
+  /* ======================= INÍCIO: CSS — GRADE DE PLANOS ======================= */
+  .plano-tab { width: 100%; border-collapse: separate; border-spacing: 8px; margin-bottom: 8px; }
+  .plano-tab th { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-secondary); text-align: left; padding: 4px; }
+  .plano-cel { width: 100%; padding: 14px 8px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 15px; font-weight: 700; cursor: pointer; transition: all .15s; }
+  .plano-cel:hover { border-color: var(--neon); }
+  .plano-cel.sel { border-color: var(--neon); background: linear-gradient(135deg, var(--neon), var(--neon-alt)); color: #fff; box-shadow: 0 0 16px var(--neon-glow); }
+  .plano-cel.atual::after { content: ' ✓'; color: var(--success); }
+  /* ======================= FIM: CSS — GRADE DE PLANOS ======================= */
+
   /* MOBILE */
   @media (max-width: 700px) {
     .topbar { padding: 10px 12px; gap: 6px; }
@@ -434,6 +436,9 @@
 
 <!-- ======================= INÍCIO: TOPBAR + HERO + ABAS ======================= -->
 <div class="topbar">
+  <!-- ======================= INÍCIO: LOGO NO TOPO (CRM) ======================= -->
+  <img class="zap-img" src="logo.png" alt="ZAP SHOES" style="height:30px;width:auto" onerror="this.style.display='none'">
+  <!-- ======================= FIM: LOGO NO TOPO (CRM) ======================= -->
   <div class="status-pill" id="statusPill"><span class="dot"></span><span class="label" id="statusLabel">Verificando...</span></div>
   <div class="user-pill"><i class="fas fa-user-circle"></i><span class="label-nome" id="userNome">—</span><span class="perfil-badge">Vendedor</span></div>
   <div class="spacer"></div>
@@ -633,7 +638,15 @@
 
   <div class="card card-collapsible" data-collapse-id="assinatura">
     <div class="card-header" onclick="toggleCardCollapsible(this)"><h3><i class="fas fa-id-badge"></i> Minha Assinatura</h3><div class="toggle-icon"><i class="fas fa-chevron-down"></i></div></div>
-    <div class="card-body"><div id="assinaturaBox"><div class="empty mini">Carregando...</div></div></div>
+    <!-- ======================= INÍCIO: CARD ASSINATURA (corpo) ======================= -->
+    <div class="card-body">
+      <div id="assinaturaBox"><div class="empty mini">Carregando...</div></div>
+      <div class="secao-titulo" style="margin-top:20px"><i class="fas fa-layer-group"></i> Contratar ou trocar de plano</div>
+      <div id="planosBox"></div>
+      <div class="secao-titulo" style="margin-top:20px"><i class="fas fa-receipt"></i> Meus pedidos de plano</div>
+      <div id="pedidosPlano"><div class="empty mini">Nenhum pedido ainda.</div></div>
+    </div>
+    <!-- ======================= FIM: CARD ASSINATURA (corpo) ======================= -->
   </div>
 
   <div class="card card-collapsible" data-collapse-id="app">
@@ -665,6 +678,16 @@
       </div>
     </div>
   </div>
+
+  <!-- ======================= INÍCIO: CARD BACKUP ======================= -->
+  <div class="card card-collapsible" data-collapse-id="backup">
+    <div class="card-header" onclick="toggleCardCollapsible(this)"><h3><i class="fas fa-database"></i> Meus dados / Backup</h3><div class="toggle-icon"><i class="fas fa-chevron-down"></i></div></div>
+    <div class="card-body">
+      <p style="font-size:12px;color:var(--text-secondary);margin-bottom:14px;line-height:1.6">Baixe uma cópia de todos os seus clientes e pedidos. Guarde o arquivo em local seguro.</p>
+      <button class="btn btn-primary" id="btnExportar" type="button"><i class="fas fa-download"></i> Exportar meus dados (JSON)</button>
+    </div>
+  </div>
+  <!-- ======================= FIM: CARD BACKUP ======================= -->
 
   <div class="card card-collapsible" data-collapse-id="sobre">
     <div class="card-header" onclick="toggleCardCollapsible(this)"><h3><i class="fas fa-info-circle"></i> Sobre</h3><div class="toggle-icon"><i class="fas fa-chevron-down"></i></div></div>
@@ -734,6 +757,30 @@
 </div>
 <!-- ======================= FIM: MODAL PDF ======================= -->
 
+<!-- ======================= INÍCIO: MODAL PAGAMENTO DO PLANO ======================= -->
+<div class="modal-overlay" id="modalPlano">
+  <div class="modal-box" style="max-width:560px">
+    <div class="modal-head"><h3 id="planoTitulo">Pagamento</h3><button class="modal-x" onclick="fecharModalPlano()" aria-label="Fechar"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="det-grid"><div class="d"><div class="k">Plano</div><div class="v" id="planoNomeTxt">—</div></div><div class="d"><div class="k">Valor a pagar</div><div class="v" id="planoValorTxt">—</div></div></div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin-bottom:16px">
+        <div class="pix-qr" id="qrPlano"></div>
+        <div style="flex:1;min-width:220px"><div class="k" style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px">PIX copia e cola</div>
+          <textarea class="copia-cola" id="planoPayload" readonly></textarea>
+          <button class="btn btn-primary btn-sm" style="margin-top:8px" type="button" id="btnCopiarPlano"><i class="fas fa-copy"></i> Copiar código PIX</button></div>
+      </div>
+      <div class="secao-titulo"><i class="fas fa-paperclip"></i> Comprovante de pagamento</div>
+      <div id="planoAviso" class="empty mini" style="display:none"></div>
+      <div class="form-row"><input type="file" id="planoArquivo" accept="image/*,application/pdf"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" id="btnEnviarComp" type="button"><i class="fas fa-paper-plane"></i> Enviar comprovante</button>
+      <button class="btn btn-secondary" onclick="fecharModalPlano()">Depois</button>
+    </div>
+  </div>
+</div>
+<!-- ======================= FIM: MODAL PAGAMENTO DO PLANO ======================= -->
+
 </div><!-- /.app -->
 
 <div class="toast" id="toast"></div>
@@ -741,7 +788,7 @@
 <!-- ======================= INÍCIO: BLOCO JAVASCRIPT ======================= -->
 <script>
 // ----- INÍCIO: JS 1 — CONSTANTES E ESTADO -----
-const APP_VERSION = "6.0";
+const APP_VERSION = "6.1";
 const API = 'https://zapshoesb2b.maxcalcadosmax.workers.dev';
 // Os produtos do pedido (fabricante, transportadora etc.) ficam empacotados em JSON dentro do campo
 // product_model, com este prefixo. Assim o Worker atual continua funcionando sem alterações.
@@ -1008,7 +1055,8 @@ $('sidebarOverlay').onclick = fecharSidebar;
 document.querySelectorAll('.drawer-item[data-aba]').forEach(b => b.onclick = () => { irParaAba(b.dataset.aba); fecharSidebar(); });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if ($('modalPdf').classList.contains('open')) fecharModalPdf();
+  if ($('modalPlano').classList.contains('open')) fecharModalPlano();
+  else if ($('modalPdf').classList.contains('open')) fecharModalPdf();
   else if ($('modalPedido').classList.contains('open')) fecharModalPedido();
   else fecharSidebar();
 });
@@ -1696,7 +1744,7 @@ async function loadAssinatura() {
   const box = $('assinaturaBox');
   try { assinatura = await api('/me/subscription'); }
   catch (e) { assinatura = null; box.innerHTML = '<div class="empty mini">Não foi possível carregar sua assinatura agora. Toque em "Atualizar" para tentar de novo.</div>'; return; }
-  renderAssinatura();
+  renderAssinatura(); renderPlanos(); loadPedidosPlano();   // planos e pedidos de plano
 }
 function renderAssinatura() {
   const a = assinatura || {}, box = $('assinaturaBox');
@@ -1742,6 +1790,115 @@ function renderAssinatura() {
 }
 // ----- FIM: JS 10C -----
 
+// ======================= INÍCIO: JS 10E — PLANOS, PIX COM VALOR E COMPROVANTE =======================
+const PLANOS = {
+  mensal:     { label: 'Mensal',     p: { 1: 49.90,  2: 69.90 } },
+  trimestral: { label: 'Trimestral', p: { 1: 139.90, 2: 199.90 } },
+  semestral:  { label: 'Semestral',  p: { 1: 269.90, 2: 379.90 } },
+  anual:      { label: 'Anual',      p: { 1: 529.90, 2: 749.90 } }
+};
+const planoNome = (c, s) => `${PLANOS[c].label} · ${s} usuário${s > 1 ? 's' : ''}`;
+const STATUS_REQ = { awaiting_payment: ['status-pending', 'Aguardando pagamento'], proof_sent: ['status-processing', 'Comprovante em análise'], approved: ['status-done', 'Aprovado'], rejected: ['status-cancelled', 'Recusado'] };
+let escolha = null, pedidosPlano = [], reqAtual = null;
+
+// --- PIX copia e cola com valor (BR Code) ---
+const tlv = (id, v) => id + String(v.length).padStart(2, '0') + v;
+function crc16(s) { let c = 0xFFFF; for (let i = 0; i < s.length; i++) { c ^= s.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; } return c.toString(16).toUpperCase().padStart(4, '0'); }
+const pixTxt = (s, max) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ]/g, '').toUpperCase().trim().slice(0, max);
+function pixChave(tipo, chave) {
+  const c = String(chave || '').trim();
+  if (tipo === 'CPF' || tipo === 'CNPJ') return c.replace(/\D/g, '');
+  if (tipo === 'Telefone') { const d = c.replace(/\D/g, ''); return (d.length >= 12 && d.startsWith('55')) ? '+' + d : '+55' + d; }
+  if (tipo === 'E-mail') return c.toLowerCase();
+  return c;
+}
+function gerarPix(a, valor) {
+  const corpo = tlv('00', '01') + tlv('01', '11')
+    + tlv('26', tlv('00', 'br.gov.bcb.pix') + tlv('01', pixChave(a.pix_key_type, a.pix_key)))
+    + tlv('52', '0000') + tlv('53', '986') + tlv('54', Number(valor).toFixed(2)) + tlv('58', 'BR')
+    + tlv('59', pixTxt(a.pix_name, 25) || 'ZAP SHOES') + tlv('60', 'NOVA SERRANA') + tlv('62', tlv('05', '***')) + '6304';
+  return corpo + crc16(corpo);
+}
+
+// --- Grade de planos ---
+function renderPlanos() {
+  const box = $('planosBox'); if (!box) return;
+  const atual = assinatura?.plan || '';
+  const cel = (c, s) => { const n = planoNome(c, s), cls = 'plano-cel' + (escolha && escolha.c === c && escolha.s === s ? ' sel' : '') + (atual === n ? ' atual' : ''); return `<td><button type="button" class="${cls}" data-c="${c}" data-s="${s}">${money(PLANOS[c].p[s])}</button></td>`; };
+  box.innerHTML = `<table class="plano-tab"><thead><tr><th></th><th>1 usuário</th><th>2 usuários</th></tr></thead><tbody>
+    ${Object.keys(PLANOS).map(c => `<tr><th>${PLANOS[c].label}</th>${cel(c, 1)}${cel(c, 2)}</tr>`).join('')}</tbody></table>
+    <p class="dica" style="font-size:11px;color:var(--text-dim);margin-bottom:12px">✓ = seu plano atual. Escolher o mesmo plano renova a assinatura; escolher outro faz a troca (ciclo integral a partir da aprovação).</p>
+    <button class="btn btn-primary" type="button" id="btnContratar" ${escolha ? '' : 'disabled'}><i class="fas fa-qrcode"></i> Continuar para o pagamento</button>`;
+  box.querySelectorAll('.plano-cel').forEach(b => b.onclick = () => { escolha = { c: b.dataset.c, s: Number(b.dataset.s) }; renderPlanos(); });
+  $('btnContratar').onclick = contratar;
+}
+async function contratar() {
+  if (!escolha) return;
+  if (!assinatura?.pix_key) return toast('O PIX para pagamento ainda não foi configurado. Fale com o suporte.', 'error');
+  const btn = $('btnContratar'); btn.disabled = true;
+  try { abrirPagamento(await api('/me/plan-request', { method: 'POST', body: JSON.stringify({ cycle: escolha.c, seats: escolha.s }) })); await loadPedidosPlano(); }
+  catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
+}
+
+// --- Tela de pagamento ---
+function abrirPagamento(r) {
+  reqAtual = r;
+  $('planoTitulo').textContent = r.kind === 'renewal' ? 'Renovação da assinatura' : 'Troca de plano';
+  $('planoNomeTxt').textContent = r.plan_name; $('planoValorTxt').textContent = money(r.amount);
+  const payload = gerarPix(assinatura || {}, r.amount);
+  $('planoPayload').value = payload;
+  const el = $('qrPlano'); el.innerHTML = '';
+  if (window.QRCode) new QRCode(el, { text: payload, width: 176, height: 176, correctLevel: QRCode.CorrectLevel.M });
+  $('btnCopiarPlano').onclick = () => copiarTexto(payload, 'Código PIX copiado!');
+  const av = $('planoAviso'), enviado = r.status === 'proof_sent';
+  av.style.display = (enviado || r.decision_note) ? '' : 'none';
+  av.textContent = enviado ? 'Comprovante enviado. Aguarde a confirmação do administrador.' : (r.decision_note ? 'Recusado: ' + r.decision_note + '. Envie um novo comprovante.' : '');
+  $('btnEnviarComp').disabled = enviado; $('planoArquivo').value = '';
+  $('modalPlano').classList.add('open');
+}
+function fecharModalPlano() { $('modalPlano').classList.remove('open'); reqAtual = null; }
+
+// --- Comprovante: imagem comprimida ou PDF pequeno ---
+function lerComprovante(file) {
+  return new Promise((ok, erro) => {
+    const fr = new FileReader(); fr.onerror = () => erro(new Error('Não foi possível ler o arquivo.'));
+    if (file.type === 'application/pdf') {
+      if (file.size > 450000) return erro(new Error('PDF muito grande (máx. ~450 KB). Envie um print do comprovante.'));
+      fr.onload = () => ok(fr.result); return fr.readAsDataURL(file);
+    }
+    if (!/^image\//.test(file.type)) return erro(new Error('Envie uma imagem ou PDF.'));
+    fr.onload = () => { const img = new Image(); img.onerror = () => erro(new Error('Imagem inválida.')); img.onload = () => {
+      let max = 1400, q = 0.75, out = '';
+      for (let k = 0; k < 5; k++) { const sc = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q); if (out.length <= 600000) break; max = Math.round(max * 0.75); q -= 0.08; }
+      out.length <= 600000 ? ok(out) : erro(new Error('Imagem muito pesada.')); }; img.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+$('btnEnviarComp').onclick = async () => {
+  const f = $('planoArquivo').files[0]; if (!reqAtual) return;
+  if (!f) return toast('Anexe o comprovante do PIX.', 'error');
+  const btn = $('btnEnviarComp'); btn.disabled = true;
+  try {
+    const data = await lerComprovante(f);
+    await api('/me/plan-request/' + encodeURIComponent(reqAtual.id) + '/proof', { method: 'POST', body: JSON.stringify({ name: f.name, data }) });
+    toast('Comprovante enviado! Aguarde a confirmação.'); fecharModalPlano(); escolha = null; renderPlanos(); await loadPedidosPlano();
+  } catch (e) { toast(e.message, 'error'); btn.disabled = false; }
+};
+$('modalPlano').addEventListener('click', e => { if (e.target === $('modalPlano')) fecharModalPlano(); });
+
+// --- Lista dos meus pedidos ---
+async function loadPedidosPlano() {
+  try { pedidosPlano = await api('/me/plan-requests'); } catch { return; }
+  const box = $('pedidosPlano');
+  box.innerHTML = pedidosPlano.length ? pedidosPlano.map(r => { const s = STATUS_REQ[r.status] || ['status-pending', r.status];
+    return `<div class="item-box" style="grid-template-columns:1fr auto"><div><h5>${esc(r.plan_name)} · ${money(r.amount)}</h5>
+      <div class="meta"><span>${esc(dateLabel(r.created_at))}</span><span class="status-ped ${s[0]}">${esc(s[1])}</span>${r.decision_note ? `<span>Motivo: ${esc(r.decision_note)}</span>` : ''}</div></div>
+      ${(r.status === 'awaiting_payment' || r.status === 'rejected') ? `<div class="acoes"><button class="btn btn-primary btn-sm" onclick="reabrirPedido('${esc(r.id)}')"><i class="fas fa-qrcode"></i> Pagar / enviar comprovante</button></div>` : ''}</div>`; }).join('')
+    : '<div class="empty mini">Nenhum pedido ainda.</div>';
+}
+function reabrirPedido(id) { const r = pedidosPlano.find(x => x.id === id); if (r) abrirPagamento(r); }
+// ======================= FIM: JS 10E =======================
+
 // ----- INÍCIO: JS 10D — INSTALAR COMO APLICATIVO (PWA) -----
 let promptInstalar = null;
 const jaInstalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -1769,6 +1926,15 @@ getZapLogo().then(z => {
   });
 });
 // ----- FIM: JS 11B -----
+
+// ======================= INÍCIO: JS — EXPORTAR DADOS =======================
+$('btnExportar').onclick = () => {
+  const dados = { exportado_em: new Date().toISOString(), app: 'ZAP SHOES CRM', clientes: clients, pedidos: orders.map(({ _items, _carrier, _pay, ...o }) => ({ ...o, produtos: _items, transportadora: _carrier, pagamento: _pay })) };
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' }));
+  a.download = 'zapshoes_backup_' + hojeISO() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Backup baixado.');
+};
+// ======================= FIM: JS — EXPORTAR DADOS =======================
 
 // ----- INÍCIO: JS 12 — INICIALIZAÇÃO -----
 aplicarTema();

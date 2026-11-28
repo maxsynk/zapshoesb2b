@@ -7,6 +7,13 @@
 <title>ZAP SHOES — Administração</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23a855f7'/><text x='50' y='68' font-size='60' font-weight='900' text-anchor='middle' fill='white' font-family='Arial'>A</text></svg>">
 <meta name="theme-color" content="#a855f7">
+<!-- ======================= INÍCIO: PWA ADMIN ======================= -->
+<link rel="manifest" href="manifest-admin.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZAP Admin">
+<!-- ======================= FIM: PWA ADMIN ======================= -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -103,6 +110,28 @@
   .toast.error { background: linear-gradient(135deg, var(--error), #dc2626); }
   .toast.info { background: linear-gradient(135deg, var(--info), #0284c7); }
 
+  /* ======================= INÍCIO: CSS — logo, notificação, whatsapp, temas ======================= */
+  .topbar-logo { height: 30px; width: auto; object-fit: contain; }
+  .btn-whatsapp { background: linear-gradient(135deg, #25D366, #128C7E); color: #fff; }
+  .badge-pend { position: absolute; top: -6px; right: -6px; background: var(--error); color: #fff; border-radius: 10px; padding: 1px 6px; font-size: 10px; font-weight: 800; }
+  .tema-btn.ativo { background: linear-gradient(135deg, var(--neon), var(--neon-alt)); color: var(--on-neon, #fff); border-color: var(--neon); }
+  .cli .lado { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .pend { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+  .pend h4 { font-size: 14px; margin-bottom: 4px; }
+  .pend .meta { font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .pend .meta strong { color: var(--neon); }
+  .pend .acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-primary, .topbar .badge { color: var(--on-neon, #fff); }
+
+  body.tema-claro { --bg-input:#fff; --bg-main:#f5f5f7; --bg-deep:#e8e8ec; --bg-card:#fff; --border:#d8d8e0; --text-primary:#1a1726; --text-secondary:#5a5568; --text-dim:#8a8598; --neon:#7c3aed; --neon-alt:#c026d3; --neon-glow:rgba(124,58,237,.25); --neon-glow-strong:rgba(124,58,237,.5); --success:#16a34a; --warning:#d97706; --error:#dc2626; --info:#0284c7; background:linear-gradient(180deg,#f5f5f7,#e8e8ec); }
+  body.tema-brancopreto { --bg-input:#f4f4f4; --bg-main:#fff; --bg-deep:#f2f2f2; --bg-card:#fff; --border:#c8c8c8; --text-primary:#000; --text-secondary:#2a2a2a; --text-dim:#666; --neon:#000; --neon-alt:#333; --on-neon:#fff; --neon-glow:rgba(0,0,0,.15); --neon-glow-strong:rgba(0,0,0,.35); background:#fff; }
+  body.tema-cinzapreto { --bg-input:#d2d2d7; --bg-main:#a9a9ae; --bg-deep:#8f8f95; --bg-card:#bdbdc2; --border:#7c7c84; --text-primary:#000; --text-secondary:#1c1c20; --text-dim:#3a3a41; --neon:#000; --neon-alt:#333; --on-neon:#fff; --neon-glow:rgba(0,0,0,.15); --neon-glow-strong:rgba(0,0,0,.35); background:linear-gradient(180deg,#b3b3b8,#94949a); }
+  body.tema-pretobranco { --bg-input:#1a1a1a; --bg-main:#000; --bg-deep:#0b0b0b; --bg-card:#0f0f0f; --border:#2e2e2e; --text-primary:#fff; --text-secondary:#c4c4c4; --text-dim:#8a8a8a; --neon:#fff; --neon-alt:#d4d4d4; --on-neon:#000; --neon-glow:rgba(255,255,255,.22); --neon-glow-strong:rgba(255,255,255,.45); background:#000; }
+  body.t-claro .topbar { background: color-mix(in srgb, var(--bg-main) 88%, transparent); }
+  body.t-claro .login-box, body.t-claro .res-card, body.t-claro .cli { background: var(--bg-card); }
+  body.t-claro .login-input { background: var(--bg-input); }
+  /* ======================= FIM: CSS — logo, notificação, whatsapp, temas ======================= */
+
   @media (max-width: 700px) {
     .topbar { padding: 10px 12px; } .wrap { padding: 16px 12px 50px; }
     .cli { grid-template-columns: 1fr; } .btn { min-height: 44px; }
@@ -128,14 +157,20 @@
 <!-- ======================= FIM: LOGIN ======================= -->
 
 <div id="app" style="display:none">
+  <!-- ======================= INÍCIO: TOPBAR ADMIN ======================= -->
   <div class="topbar">
+    <img src="logo.png" class="topbar-logo" alt="" onerror="this.style.display='none'">
     <span class="titulo">ZAP <span>SHOES</span></span><span class="badge">Admin</span>
     <div class="spacer"></div>
+    <button class="btn btn-secondary btn-sm" id="btnPendencias" style="position:relative" title="Pagamentos a conferir"><i class="fas fa-bell"></i><span class="badge-pend" id="badgePend" style="display:none">0</span></button>
+    <button class="btn btn-secondary btn-sm" id="btnInstalar" style="display:none"><i class="fas fa-download"></i> Instalar app</button>
+    <button class="btn btn-secondary btn-sm" id="btnAparencia" title="Aparência"><i class="fas fa-palette"></i></button>
     <button class="btn btn-secondary btn-sm" id="btnPixPadrao"><i class="fas fa-qrcode"></i> PIX padrão</button>
     <button class="btn btn-secondary btn-sm" id="btnAtualizar"><i class="fas fa-sync-alt"></i></button>
     <button class="btn btn-primary btn-sm" id="btnNovo"><i class="fas fa-user-plus"></i> Novo cliente</button>
     <button class="btn btn-secondary btn-sm" id="btnSair"><i class="fas fa-sign-out-alt"></i></button>
   </div>
+  <!-- ======================= FIM: TOPBAR ADMIN ======================= -->
 
   <div class="wrap">
     <div class="resumo">
@@ -167,6 +202,9 @@
         <div class="form-row"><label>Nome do cliente</label><input type="text" id="fNome" maxlength="120" placeholder="Nome completo ou da loja"></div>
         <div class="form-row"><label>E-mail (login)</label><input type="email" id="fEmail" maxlength="160" placeholder="cliente@email.com" autocomplete="off"></div>
         <div class="form-row"><label id="lSenha">Nova senha (opcional)</label><input type="text" id="fSenha" maxlength="60" placeholder="mínimo 6 caracteres" autocomplete="off"></div>
+        <!-- ======================= INÍCIO: CAMPO WHATSAPP ======================= -->
+        <div class="form-row"><label>WhatsApp do cliente</label><input type="text" id="fTel" maxlength="20" placeholder="(00) 00000-0000"></div>
+        <!-- ======================= FIM: CAMPO WHATSAPP ======================= -->
         <div class="form-row" id="rowStatus"><label>Situação do acesso</label><select id="fStatus"><option value="active">Ativo</option><option value="inactive">Inativo (bloqueado)</option></select></div>
       </div>
       <p class="dica" id="dicaSenha">Deixe a senha em branco para não alterar. Ao trocar a senha ou bloquear, o cliente é desconectado na hora.</p>
@@ -213,7 +251,7 @@
         <div class="form-row"><label>Banco</label><input type="text" id="pBanco" maxlength="80"></div>
       </div>
       <div class="form-row"><label>PIX copia e cola</label><textarea id="pPayload" maxlength="1200"></textarea></div>
-      <p class="dica">Atenção: o "copia e cola" costuma ser o mesmo para todos só se for um PIX sem valor definido. Se o seu código tem valor, ele vale apenas para aquele valor.</p>
+      <p class="dica">Atenção: o "copia e cola" costuma ser o mesmo para todos só se for um PIX sem valor definido. Se o seu código tem valor, ele vale apenas para aquele valor. (Na tela de planos do cliente, o código com o valor do plano é gerado automaticamente a partir da chave.)</p>
     </div>
     <div class="modal-foot">
       <button class="btn btn-primary" id="btnSalvarPadrao"><i class="fas fa-save"></i> Salvar padrão</button>
@@ -223,6 +261,31 @@
   </div>
 </div>
 <!-- ======================= FIM: MODAL PIX PADRÃO ======================= -->
+
+<!-- ======================= INÍCIO: MODAL APARÊNCIA ======================= -->
+<div class="modal-overlay" id="modalAparencia">
+  <div class="modal-box" style="max-width:520px">
+    <div class="modal-head"><h3>Aparência</h3><button class="modal-x" onclick="fecharModal('modalAparencia')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body" style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-secondary tema-btn" data-tema="auto">Automático</button>
+      <button class="btn btn-secondary tema-btn" data-tema="claro">Claro</button>
+      <button class="btn btn-secondary tema-btn" data-tema="escuro">Escuro</button>
+      <button class="btn btn-secondary tema-btn" data-tema="brancopreto">Branco com Preto</button>
+      <button class="btn btn-secondary tema-btn" data-tema="cinzapreto">Cinza com Preto</button>
+      <button class="btn btn-secondary tema-btn" data-tema="pretobranco">Preto com Branco</button>
+    </div>
+  </div>
+</div>
+<!-- ======================= FIM: MODAL APARÊNCIA ======================= -->
+
+<!-- ======================= INÍCIO: MODAL PENDÊNCIAS ======================= -->
+<div class="modal-overlay" id="modalPend">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Pagamentos a conferir</h3><button class="modal-x" onclick="fecharModal('modalPend')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body" id="pendLista"></div>
+  </div>
+</div>
+<!-- ======================= FIM: MODAL PENDÊNCIAS ======================= -->
 
 <div class="toast" id="toast"></div>
 
@@ -283,11 +346,12 @@ async function entrar() {
     usuarios = await api('/admin/users');
     sessionStorage.setItem('zapadmin_key', chave);
     $('chaveAdmin').value = ''; $('loginScreen').classList.add('hidden'); $('app').style.display = ''; renderLista();
+    carregarPendencias(true);   // abre o aviso de pagamentos ao entrar
   } catch (e) { chave = ''; erroLogin(e.message); }
   finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-lock-open"></i> Entrar'; }
 }
 function sair(silencioso) {
-  chave = ''; sessionStorage.removeItem('zapadmin_key'); usuarios = [];
+  chave = ''; sessionStorage.removeItem('zapadmin_key'); usuarios = []; ultimoQtd = 0;
   $('app').style.display = 'none'; $('loginScreen').classList.remove('hidden');
   if (!silencioso) $('chaveAdmin').focus();
 }
@@ -297,7 +361,7 @@ $('btnSair').onclick = () => sair(false);
 
 // ----- Lista -----
 async function carregar() {
-  try { usuarios = await api('/admin/users'); renderLista(); } catch (e) { toast(e.message, 'error'); }
+  try { usuarios = await api('/admin/users'); renderLista(); carregarPendencias(false); } catch (e) { toast(e.message, 'error'); }
 }
 $('btnAtualizar').onclick = async () => { await carregar(); toast('Atualizado', 'info'); };
 function situacao(u) {
@@ -334,7 +398,7 @@ function renderLista() {
           <span>Plano: <strong>${esc(u.plan || '—')}</strong></span>
           <span>Valor: <strong>${u.amount ? money(u.amount) : '—'}</strong></span>
           <span>Vencimento: <strong>${esc(isoLabel(u.due_date))}</strong></span></div></div>
-      <span class="pill ${s.cls}">${esc(s.txt)}</span></div>`; }).join('')
+      <div class="lado"><span class="pill ${s.cls}">${esc(s.txt)}</span>${u.phone ? `<button class="btn btn-whatsapp btn-sm" onclick="event.stopPropagation();whatsapp(this.dataset.p)" data-p="${esc(u.phone)}"><i class="fab fa-whatsapp"></i></button>` : ''}</div></div>`; }).join('')
     : '<div class="vazio">Nenhum cliente encontrado.</div>';
 }
 $('busca').addEventListener('input', renderLista);
@@ -374,7 +438,7 @@ $('btnUsarPadrao').onclick = () => {
 };
 
 // ----- Cliente: novo / editar / salvar -----
-function limparForm() { ['fId', 'fNome', 'fEmail', 'fSenha', 'fPlano', 'fVenc', 'fPixChave', 'fPixNome', 'fBanco', 'fPayload'].forEach(i => $(i).value = ''); $('fValor').value = 0; $('fPixTipo').value = ''; $('fStatus').value = 'active'; }
+function limparForm() { ['fId', 'fNome', 'fEmail', 'fSenha', 'fTel', 'fPlano', 'fVenc', 'fPixChave', 'fPixNome', 'fBanco', 'fPayload'].forEach(i => $(i).value = ''); $('fValor').value = 0; $('fPixTipo').value = ''; $('fStatus').value = 'active'; }
 $('btnNovo').onclick = () => {
   limparForm(); $('mTitulo').textContent = 'Novo cliente';
   $('lSenha').textContent = 'Senha provisória *'; $('rowStatus').style.display = 'none';
@@ -388,7 +452,7 @@ function editar(id) {
   limparForm(); $('mTitulo').textContent = 'Editar cliente';
   $('lSenha').textContent = 'Nova senha (opcional)'; $('rowStatus').style.display = '';
   $('dicaSenha').textContent = 'Deixe a senha em branco para não alterar. Ao trocar a senha ou bloquear, o cliente é desconectado na hora.';
-  $('fId').value = u.id; $('fNome').value = u.full_name || ''; $('fEmail').value = u.email || ''; $('fStatus').value = u.status === 'inactive' ? 'inactive' : 'active';
+  $('fId').value = u.id; $('fNome').value = u.full_name || ''; $('fEmail').value = u.email || ''; $('fTel').value = u.phone || ''; $('fStatus').value = u.status === 'inactive' ? 'inactive' : 'active';
   $('fPlano').value = u.plan || ''; $('fValor').value = u.amount || 0; $('fVenc').value = String(u.due_date || '').slice(0, 10);
   $('fPixTipo').value = u.pix_key_type || ''; $('fPixChave').value = u.pix_key || ''; $('fPixNome').value = u.pix_name || ''; $('fBanco').value = u.bank || ''; $('fPayload').value = u.pix_payload || '';
   abrirModal('modalCli');
@@ -406,16 +470,91 @@ $('btnSalvar').onclick = async () => {
   const btn = $('btnSalvar'); btn.disabled = true;
   try {
     let uid = id;
-    if (id) await api('/admin/users/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify({ full_name: nome, email, status: $('fStatus').value, new_password: senha }) });
-    else { const r = await api('/admin/users', { method: 'POST', body: JSON.stringify({ full_name: nome, email, password: senha }) }); uid = r.id; }
+    if (id) await api('/admin/users/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify({ full_name: nome, phone: $('fTel').value.trim(), email, status: $('fStatus').value, new_password: senha }) });
+    else { const r = await api('/admin/users', { method: 'POST', body: JSON.stringify({ full_name: nome, phone: $('fTel').value.trim(), email, password: senha }) }); uid = r.id; }
     await api('/admin/subscriptions/' + encodeURIComponent(uid), { method: 'PUT', body: JSON.stringify(sub) });
     toast(id ? 'Cliente atualizado!' : 'Cliente criado!'); fecharModal('modalCli'); await carregar();
   } catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
 };
 
+// ======================= INÍCIO: JS ADMIN — instalar, tema, whatsapp, pendências =======================
+// ---- Instalar app ----
+let promptInstalar = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; $('btnInstalar').style.display = ''; });
+window.addEventListener('appinstalled', () => { promptInstalar = null; $('btnInstalar').style.display = 'none'; toast('App instalado!'); });
+$('btnInstalar').onclick = async () => { if (!promptInstalar) return; promptInstalar.prompt(); try { await promptInstalar.userChoice; } catch {} promptInstalar = null; $('btnInstalar').style.display = 'none'; };
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ---- Aparência ----
+function aplicarTema() {
+  const pref = localStorage.getItem('zapadmin_tema') || 'auto';
+  const ef = pref === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro') : pref;
+  document.body.className = document.body.className.replace(/\b(tema-\S+|t-claro)\b/g, '').trim();
+  document.body.classList.add('tema-' + ef);
+  if (['claro', 'brancopreto', 'cinzapreto'].includes(ef)) document.body.classList.add('t-claro');
+  const cor = { claro: '#f5f5f7', brancopreto: '#ffffff', cinzapreto: '#a9a9ae', pretobranco: '#000000' }[ef] || '#a855f7';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', cor);
+  document.querySelectorAll('.tema-btn').forEach(b => b.classList.toggle('ativo', b.dataset.tema === pref));
+}
+document.querySelectorAll('.tema-btn').forEach(b => b.onclick = () => { localStorage.setItem('zapadmin_tema', b.dataset.tema); aplicarTema(); });
+$('btnAparencia').onclick = () => abrirModal('modalAparencia');
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', aplicarTema);
+aplicarTema();
+
+// ---- WhatsApp do cliente ----
+function whatsapp(phone, texto) {
+  const d = String(phone || '').replace(/\D/g, '');
+  if (!d) return toast('Este cliente não tem WhatsApp cadastrado.', 'error');
+  window.open('https://wa.me/' + (d.startsWith('55') ? d : '55' + d) + (texto ? '?text=' + encodeURIComponent(texto) : ''), '_blank', 'noopener');
+}
+
+// ---- Pendências de pagamento ----
+let pendencias = [], ultimoQtd = 0;
+const TIPO_REQ = { change: 'Troca de plano', renewal: 'Mensalidade / renovação' };
+async function carregarPendencias(abrirSeHouver) {
+  try { pendencias = await api('/admin/requests'); } catch { return; }
+  const b = $('badgePend'); b.textContent = pendencias.length; b.style.display = pendencias.length ? '' : 'none';
+  renderPendencias();
+  if (abrirSeHouver && pendencias.length) abrirModal('modalPend');
+  else if (pendencias.length > ultimoQtd) toast('Novo comprovante para conferir!', 'info');
+  ultimoQtd = pendencias.length;
+}
+function renderPendencias() {
+  $('pendLista').innerHTML = pendencias.length ? pendencias.map(p => `
+    <div class="pend"><h4>${esc(p.full_name || p.email)} <span class="pill p-warn">${esc(TIPO_REQ[p.kind] || p.kind)}</span></h4>
+      <div class="meta"><span>Plano: <strong>${esc(p.plan_name)}</strong></span><span>Valor: <strong>${money(p.amount)}</strong></span><span>Enviado: ${esc(String(p.proof_sent_at || '').slice(0, 16).replace('T', ' '))}</span></div>
+      <div class="acoes">
+        <button class="btn btn-secondary btn-sm" onclick="verComprovante('${esc(p.id)}')"><i class="fas fa-paperclip"></i> Ver comprovante</button>
+        <button class="btn btn-primary btn-sm" onclick="decidir('${esc(p.id)}','approve')"><i class="fas fa-check"></i> Confirmar PIX e liberar</button>
+        <button class="btn btn-danger btn-sm" onclick="decidir('${esc(p.id)}','reject')"><i class="fas fa-times"></i> Recusar</button>
+      </div></div>`).join('') : '<div class="vazio">Nenhum pagamento aguardando conferência.</div>';
+}
+async function verComprovante(id) {
+  const w = window.open('', '_blank');
+  try {
+    const r = await api('/admin/requests/' + encodeURIComponent(id) + '/proof');
+    const blob = await (await fetch(r.data)).blob();
+    w.location = URL.createObjectURL(blob);
+  } catch (e) { if (w) w.close(); toast(e.message, 'error'); }
+}
+async function decidir(id, acao) {
+  const p = pendencias.find(x => x.id === id); if (!p) return;
+  let body = {};
+  if (acao === 'approve') { if (!confirm(`Confirmar o recebimento de ${money(p.amount)} de ${p.full_name || p.email} e liberar o plano "${p.plan_name}"?`)) return; }
+  else { const n = prompt('Motivo da recusa (o cliente verá):'); if (n === null) return; body = { note: n }; }
+  try {
+    await api('/admin/requests/' + encodeURIComponent(id) + '/' + acao, { method: 'POST', body: JSON.stringify(body) });
+    toast(acao === 'approve' ? 'Plano liberado!' : 'Pedido recusado.');
+    await carregar(); await carregarPendencias(false);
+  } catch (e) { toast(e.message, 'error'); }
+}
+$('btnPendencias').onclick = () => { renderPendencias(); abrirModal('modalPend'); };
+setInterval(() => { if (chave) carregarPendencias(false); }, 60000);
+// ======================= FIM: JS ADMIN =======================
+
 // ----- Início -----
 if (chave) {
-  (async () => { try { usuarios = await api('/admin/users'); $('loginScreen').classList.add('hidden'); $('app').style.display = ''; renderLista(); } catch { sair(true); } })();
+  (async () => { try { usuarios = await api('/admin/users'); $('loginScreen').classList.add('hidden'); $('app').style.display = ''; renderLista(); carregarPendencias(true); } catch { sair(true); } })();
 } else $('chaveAdmin').focus();
 </script>
 <!-- ======================= FIM: JAVASCRIPT ======================= -->
