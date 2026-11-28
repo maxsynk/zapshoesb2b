@@ -748,7 +748,6 @@ const money = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', c
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 $('versaoCanto').textContent = 'v' + APP_VERSION;
 $('sobreVersao').textContent = 'v' + APP_VERSION;
-$('sobreApi').textContent = API;
 // ----- FIM: JS 1 -----
 
 // ----- INÍCIO: JS 2 — TOAST, COLAPSÁVEIS, TEMA -----
