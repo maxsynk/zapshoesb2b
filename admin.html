@@ -22,7 +22,7 @@
 <!-- ======================= INÍCIO: CSS ======================= -->
 <style>
   :root {
-    --bg-main: #0a0612; --bg-deep: #1a0a2e; --bg-card: #1a1726; --bg-input: rgba(0,0,0,0.5); --border: #2a2438;
+    --bg-main: #0a0612; --bg-deep: #1a0a2e; --bg-sidebar: #13101e; --bg-card: #1a1726; --bg-input: rgba(0,0,0,0.5); --border: #2a2438;
     --text-primary: #f0f0f5; --text-secondary: #9a94a8; --text-dim: #6a6480;
     --neon: #a855f7; --neon-alt: #d946ef; --neon-glow: rgba(168,85,247,0.6); --neon-glow-strong: rgba(168,85,247,0.9);
     --success: #22c55e; --warning: #f59e0b; --error: #ef4444; --info: #38bdf8;
@@ -70,11 +70,24 @@
   .topbar .badge { background: var(--neon); color: #fff; padding: 2px 10px; border-radius: 10px; font-size: 9px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
   .topbar .spacer { flex: 1; }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 22px 24px 60px; }
+
+  /* FAIXA DE MANUTENÇÃO ATIVA */
+  .maint-banner { background: rgba(245,158,11,0.14); border: 1px solid var(--warning); color: var(--warning); padding: 10px 16px; border-radius: 12px; margin-bottom: 16px; display: none; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; }
+  .maint-banner.show { display: flex; }
+
+  /* RELATÓRIOS / RESUMO */
+  .rel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .rel-head h2 { font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--text-secondary); }
+  .rel-acoes { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .rel-select { padding: 8px 12px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 12px; font-weight: 600; outline: none; }
+  .rel-select option { background: var(--bg-card); }
   .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
   .res-card { padding: 16px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-left: 4px solid var(--neon); border-radius: 12px; }
   .res-card.ok { border-left-color: var(--success); } .res-card.warn { border-left-color: var(--warning); } .res-card.bad { border-left-color: var(--error); } .res-card.info { border-left-color: var(--info); }
   .res-card .l { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
   .res-card .v { font-size: 22px; font-weight: 800; }
+  .res-card .sub { font-size: 11px; color: var(--text-dim); margin-top: 6px; }
+
   .filtros { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
   .filtros input { flex: 1; min-width: 220px; padding: 12px 16px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 14px; outline: none; }
   .filtros select { padding: 12px 14px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 13px; outline: none; }
@@ -92,6 +105,25 @@
   .p-off { background: rgba(154,148,168,0.15); color: var(--text-secondary); border: 1px solid var(--text-dim); }
   .vazio { text-align: center; padding: 40px 20px; color: var(--text-dim); }
   .loader { width: 44px; height: 44px; border: 3px solid var(--border); border-top-color: var(--neon); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 40px auto; }
+
+  /* MENU SANDUÍCHE (DRAWER ADMIN) */
+  .hamburger { width: 40px; height: 40px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 0; position: relative; transition: all 0.2s; }
+  .hamburger:hover { border-color: var(--neon); }
+  .hamburger span { display: block; width: 18px; height: 2px; background: var(--text-primary); border-radius: 2px; transition: all 0.3s; }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); background: var(--neon); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); background: var(--neon); }
+  .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 500; opacity: 0; visibility: hidden; transition: all 0.3s; }
+  .sidebar-overlay.open { opacity: 1; visibility: visible; }
+  .sidebar-drawer { position: fixed; top: 0; right: -340px; width: 320px; height: 100vh; background: var(--bg-sidebar); border-left: 1px solid rgba(168,85,247,0.25); z-index: 600; padding: 24px 18px; display: flex; flex-direction: column; gap: 6px; transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1); overflow-y: auto; box-shadow: -20px 0 60px rgba(0,0,0,0.5); }
+  .sidebar-drawer.open { right: 0; }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+  .drawer-title { font-size: 13px; font-weight: 800; letter-spacing: 3px; color: var(--neon); text-transform: uppercase; }
+  .drawer-item { display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: transparent; border: 1px solid transparent; border-radius: 12px; color: var(--text-secondary); cursor: pointer; font-size: 13px; font-weight: 600; text-align: left; width: 100%; transition: all 0.15s; position: relative; }
+  .drawer-item:hover { background: rgba(168,85,247,0.08); border-color: rgba(168,85,247,0.25); color: var(--text-primary); }
+  .drawer-item .icon { font-size: 16px; width: 22px; text-align: center; color: var(--neon); }
+  .drawer-badge { margin-left: auto; background: var(--error); color: #fff; border-radius: 10px; padding: 2px 8px; font-size: 10px; font-weight: 800; }
+  .drawer-divider { height: 1px; background: var(--border); margin: 8px 10px; }
 
   /* MODAL */
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(4px); z-index: 800; display: none; align-items: center; justify-content: center; padding: 20px; }
@@ -122,11 +154,21 @@
   .pend .meta strong { color: var(--neon); }
   .pend .acoes { display: flex; gap: 8px; flex-wrap: wrap; }
   .btn-primary, .topbar .badge { color: var(--on-neon, #fff); }
+  .log-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; font-size: 12px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .log-item .ip { font-weight: 700; color: var(--neon); }
+  .log-item .dt { color: var(--text-dim); }
+  .notif-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+  .notif-item.unread { border-left: 4px solid var(--neon); background: rgba(168,85,247,0.06); }
+  .notif-item h4 { font-size: 13px; margin-bottom: 4px; }
+  .notif-item p { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  .notif-item .dt { font-size: 10px; color: var(--text-dim); margin-top: 6px; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px; }
+  .toggle-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--neon); cursor: pointer; }
 
-  body.tema-claro { --bg-input:#fff; --bg-main:#f5f5f7; --bg-deep:#e8e8ec; --bg-card:#fff; --border:#d8d8e0; --text-primary:#1a1726; --text-secondary:#5a5568; --text-dim:#8a8598; --neon:#7c3aed; --neon-alt:#c026d3; --neon-glow:rgba(124,58,237,.25); --neon-glow-strong:rgba(124,58,237,.5); --success:#16a34a; --warning:#d97706; --error:#dc2626; --info:#0284c7; background:linear-gradient(180deg,#f5f5f7,#e8e8ec); }
-  body.tema-brancopreto { --bg-input:#f4f4f4; --bg-main:#fff; --bg-deep:#f2f2f2; --bg-card:#fff; --border:#c8c8c8; --text-primary:#000; --text-secondary:#2a2a2a; --text-dim:#666; --neon:#000; --neon-alt:#333; --on-neon:#fff; --neon-glow:rgba(0,0,0,.15); --neon-glow-strong:rgba(0,0,0,.35); background:#fff; }
-  body.tema-cinzapreto { --bg-input:#d2d2d7; --bg-main:#a9a9ae; --bg-deep:#8f8f95; --bg-card:#bdbdc2; --border:#7c7c84; --text-primary:#000; --text-secondary:#1c1c20; --text-dim:#3a3a41; --neon:#000; --neon-alt:#333; --on-neon:#fff; --neon-glow:rgba(0,0,0,.15); --neon-glow-strong:rgba(0,0,0,.35); background:linear-gradient(180deg,#b3b3b8,#94949a); }
-  body.tema-pretobranco { --bg-input:#1a1a1a; --bg-main:#000; --bg-deep:#0b0b0b; --bg-card:#0f0f0f; --border:#2e2e2e; --text-primary:#fff; --text-secondary:#c4c4c4; --text-dim:#8a8a8a; --neon:#fff; --neon-alt:#d4d4d4; --on-neon:#000; --neon-glow:rgba(255,255,255,.22); --neon-glow-strong:rgba(255,255,255,.45); background:#000; }
+  body.tema-claro { --bg-input:#fff; --bg-main:#f5f5f7; --bg-deep:#e8e8ec; --bg-sidebar:#fff; --bg-card:#fff; --border:#d8d8e0; --text-primary:#1a1726; --text-secondary:#5a5568; --text-dim:#8a8598; --neon:#7c3aed; --neon-alt:#c026d3; --neon-glow:rgba(124,58,237,.25); --neon-glow-strong:rgba(124,58,237,.5); --success:#16a34a; --warning:#d97706; --error:#dc2626; --info:#0284c7; background:linear-gradient(180deg,#f5f5f7,#e8e8ec); }
+  body.tema-brancopreto { --bg-input:#f4f4f4; --bg-main:#fff; --bg-deep:#f2f2f2; --bg-sidebar:#fff; --bg-card:#fff; --border:#c8c8c8; --text-primary:#000; --text-secondary:#2a2a2a; --text-dim:#666; --neon:#000; --neon-alt:#333; --on-neon:#fff; --neon-glow:rgba(0,0,0,.15); --neon-glow-strong:rgba(0,0,0,.35); --success:#16a34a; --warning:#d97706; --error:#dc2626; --info:#0284c7; background:#fff; }
+  body.tema-cinzapreto { --bg-input:#d2d2d7; --bg-main:#a9a9ae; --bg-deep:#8f8f95; --bg-sidebar:#bdbdc2; --bg-card:#bdbdc2; --border:#7c7c84; --text-primary:#000; --text-secondary:#1c1c20; --text-dim:#3a3a41; --neon:#000; --neon-alt:#333; --on-neon:#fff; --neon-glow:rgba(0,0,0,.15); --neon-glow-strong:rgba(0,0,0,.35); --success:#16a34a; --warning:#d97706; --error:#dc2626; --info:#0284c7; background:linear-gradient(180deg,#b3b3b8,#94949a); }
+  body.tema-pretobranco { --bg-input:#1a1a1a; --bg-main:#000; --bg-deep:#0b0b0b; --bg-sidebar:#0a0a0a; --bg-card:#0f0f0f; --border:#2e2e2e; --text-primary:#fff; --text-secondary:#c4c4c4; --text-dim:#8a8a8a; --neon:#fff; --neon-alt:#d4d4d4; --on-neon:#000; --neon-glow:rgba(255,255,255,.22); --neon-glow-strong:rgba(255,255,255,.45); background:#000; }
   body.t-claro .topbar { background: color-mix(in srgb, var(--bg-main) 88%, transparent); }
   body.t-claro .login-box, body.t-claro .res-card, body.t-claro .cli { background: var(--bg-card); }
   body.t-claro .login-input { background: var(--bg-input); }
@@ -162,24 +204,97 @@
     <img src="logo.png" class="topbar-logo" alt="" onerror="this.style.display='none'">
     <span class="titulo">ZAP <span>SHOES</span></span><span class="badge">Admin</span>
     <div class="spacer"></div>
-    <button class="btn btn-secondary btn-sm" id="btnPendencias" style="position:relative" title="Pagamentos a conferir"><i class="fas fa-bell"></i><span class="badge-pend" id="badgePend" style="display:none">0</span></button>
+    <button class="btn btn-secondary btn-sm" id="btnNotif" style="position:relative" title="Notificações do sistema">
+      <i class="fas fa-bell"></i>
+      <span class="badge-pend" id="badgeNotif" style="display:none">0</span>
+    </button>
     <button class="btn btn-secondary btn-sm" id="btnInstalar" style="display:none"><i class="fas fa-download"></i> Instalar app</button>
-    <button class="btn btn-secondary btn-sm" id="btnAparencia" title="Aparência"><i class="fas fa-palette"></i></button>
-    <button class="btn btn-secondary btn-sm" id="btnPixPadrao"><i class="fas fa-qrcode"></i> PIX padrão</button>
-    <button class="btn btn-secondary btn-sm" id="btnAtualizar"><i class="fas fa-sync-alt"></i></button>
+    <button class="btn btn-secondary btn-sm" id="btnAtualizar" title="Atualizar lista"><i class="fas fa-sync-alt"></i></button>
     <button class="btn btn-primary btn-sm" id="btnNovo"><i class="fas fa-user-plus"></i> Novo cliente</button>
-    <button class="btn btn-secondary btn-sm" id="btnSair"><i class="fas fa-sign-out-alt"></i></button>
+    <button class="btn btn-secondary btn-sm" id="btnSair" title="Sair"><i class="fas fa-sign-out-alt"></i></button>
+    <button class="hamburger" id="btnMenuAdmin" aria-label="Menu de administração" title="Menu">
+      <span></span><span></span><span></span>
+      <span class="badge-pend" id="badgeMenuPend" style="display:none">0</span>
+    </button>
   </div>
   <!-- ======================= FIM: TOPBAR ADMIN ======================= -->
 
+  <!-- ======================= INÍCIO: MENU SANDUÍCHE ADMIN ======================= -->
+  <div class="sidebar-overlay" id="adminOverlay"></div>
+  <aside class="sidebar-drawer" id="adminDrawer">
+    <div class="drawer-head">
+      <span class="drawer-title">Menu Admin</span>
+      <button class="modal-x" id="btnFecharMenuAdmin" aria-label="Fechar menu"><i class="fas fa-times"></i></button>
+    </div>
+    <button class="drawer-item" id="menuPendencias">
+      <span class="icon"><i class="fas fa-file-invoice-dollar"></i></span>
+      <span>Pagamentos / Avisos</span>
+      <span class="drawer-badge" id="badgePend" style="display:none">0</span>
+    </button>
+    <button class="drawer-item" id="menuAparencia">
+      <span class="icon"><i class="fas fa-palette"></i></span>
+      <span>Temas / Aparência</span>
+    </button>
+    <button class="drawer-item" id="menuPixPadrao">
+      <span class="icon"><i class="fas fa-qrcode"></i></span>
+      <span>PIX Padrão</span>
+    </button>
+    <div class="drawer-divider"></div>
+    <button class="drawer-item" id="menuManutencao">
+      <span class="icon"><i class="fas fa-screwdriver-wrench"></i></span>
+      <span>Modo Manutenção</span>
+    </button>
+    <button class="drawer-item" id="menuLogs">
+      <span class="icon"><i class="fas fa-shield-halved"></i></span>
+      <span>Log de Acesso Admin</span>
+    </button>
+    <button class="drawer-item" id="menuHealthR2">
+      <span class="icon"><i class="fas fa-heart-pulse"></i></span>
+      <span>Health Check R2</span>
+    </button>
+    <div class="drawer-divider"></div>
+    <button class="drawer-item" id="menuExportCsv">
+      <span class="icon"><i class="fas fa-file-csv"></i></span>
+      <span>Exportar CSV Assinantes</span>
+    </button>
+    <button class="drawer-item" id="menuBackupSql">
+      <span class="icon"><i class="fas fa-database"></i></span>
+      <span>Backup Manual D1 (.sql)</span>
+    </button>
+  </aside>
+  <!-- ======================= FIM: MENU SANDUÍCHE ADMIN ======================= -->
+
   <div class="wrap">
+    <div class="maint-banner" id="maintBanner">
+      <span><i class="fas fa-triangle-exclamation"></i> <span id="maintBannerTxt">Modo manutenção ativo para os clientes.</span></span>
+      <button class="btn btn-secondary btn-sm" id="btnBannerConfig">Configurar</button>
+    </div>
+
+    <div class="rel-head">
+      <h2><i class="fas fa-chart-pie"></i> Relatório de Assinaturas</h2>
+      <div class="rel-acoes">
+        <select class="rel-select" id="filtroPeriodo" title="Período do relatório">
+          <option value="mes">Receita: Mensal (MRR)</option>
+          <option value="trimestre">Receita: Trimestral (3m)</option>
+          <option value="ano">Receita: Anual (12m)</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" id="btnQuickCsv"><i class="fas fa-file-csv"></i> CSV</button>
+        <button class="btn btn-secondary btn-sm" id="btnQuickSql"><i class="fas fa-database"></i> Backup .sql</button>
+      </div>
+    </div>
+
     <div class="resumo">
       <div class="res-card"><div class="l">Clientes</div><div class="v" id="rTotal">0</div></div>
       <div class="res-card ok"><div class="l">Ativos</div><div class="v" id="rAtivos">0</div></div>
-      <div class="res-card info"><div class="l">Receita mensal (ativos)</div><div class="v" id="rMrr" style="font-size:19px">R$ 0,00</div></div>
+      <div class="res-card info">
+        <div class="l" id="lblReceita">Receita mensal (ativos)</div>
+        <div class="v" id="rMrr" style="font-size:19px">R$ 0,00</div>
+        <div class="sub" id="subReceita">Base mensal recorrente</div>
+      </div>
       <div class="res-card warn"><div class="l">Vencem em 7 dias</div><div class="v" id="rVencendo">0</div></div>
       <div class="res-card bad"><div class="l">Vencidos</div><div class="v" id="rVencidos">0</div></div>
     </div>
+
     <div class="filtros">
       <input type="text" id="busca" placeholder="Buscar por nome ou e-mail...">
       <select id="filtro">
@@ -287,6 +402,56 @@
 </div>
 <!-- ======================= FIM: MODAL PENDÊNCIAS ======================= -->
 
+<!-- ======================= INÍCIO: MODAL NOTIFICAÇÕES ======================= -->
+<div class="modal-overlay" id="modalNotif">
+  <div class="modal-box" style="max-width:560px">
+    <div class="modal-head"><h3>Notificações</h3><button class="modal-x" onclick="fecharModal('modalNotif')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body" id="notifLista"><div class="vazio">Carregando...</div></div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary btn-sm" id="btnMarcarLidas"><i class="fas fa-check-double"></i> Marcar todas como lidas</button>
+      <button class="btn btn-secondary btn-sm" onclick="fecharModal('modalNotif')">Fechar</button>
+    </div>
+  </div>
+</div>
+<!-- ======================= FIM: MODAL NOTIFICAÇÕES ======================= -->
+
+<!-- ======================= INÍCIO: MODAL MANUTENÇÃO ======================= -->
+<div class="modal-overlay" id="modalMaint">
+  <div class="modal-box" style="max-width:520px">
+    <div class="modal-head"><h3>Modo Manutenção</h3><button class="modal-x" onclick="fecharModal('modalMaint')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="toggle-row">
+        <div>
+          <strong style="font-size:13px">Ativar modo manutenção</strong>
+          <p style="font-size:11px;color:var(--text-secondary);margin-top:3px">Bloqueia temporariamente o acesso dos clientes B2B com um aviso.</p>
+        </div>
+        <input type="checkbox" id="chkMaintEnabled">
+      </div>
+      <div class="form-row">
+        <label>Mensagem exibida aos clientes</label>
+        <textarea id="txtMaintMsg" maxlength="300" placeholder="Ex.: Estamos atualizando o sistema. Voltamos em 15 minutos!"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" id="btnSalvarMaint"><i class="fas fa-save"></i> Salvar configuração</button>
+      <button class="btn btn-secondary" onclick="fecharModal('modalMaint')">Cancelar</button>
+    </div>
+  </div>
+</div>
+<!-- ======================= FIM: MODAL MANUTENÇÃO ======================= -->
+
+<!-- ======================= INÍCIO: MODAL LOGS DE ACESSO ======================= -->
+<div class="modal-overlay" id="modalLogs">
+  <div class="modal-box" style="max-width:680px">
+    <div class="modal-head"><h3>Log de Acesso do Administrador</h3><button class="modal-x" onclick="fecharModal('modalLogs')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body" id="logsLista"><div class="vazio">Carregando...</div></div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary btn-sm" onclick="fecharModal('modalLogs')">Fechar</button>
+    </div>
+  </div>
+</div>
+<!-- ======================= FIM: MODAL LOGS DE ACESSO ======================= -->
+
 <div class="toast" id="toast"></div>
 
 <!-- ======================= INÍCIO: JAVASCRIPT ======================= -->
@@ -306,7 +471,30 @@ function toast(msg, tipo = 'ok') {
 function abrirModal(id) { $(id).classList.add('open'); }
 function fecharModal(id) { $(id).classList.remove('open'); }
 document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    fecharMenuAdmin();
+    document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+  }
+});
+
+// ----- Menu Sanduíche Admin -----
+function abrirMenuAdmin() {
+  $('adminDrawer').classList.add('open');
+  $('adminOverlay').classList.add('open');
+  $('btnMenuAdmin').classList.add('open');
+}
+function fecharMenuAdmin() {
+  $('adminDrawer').classList.remove('open');
+  $('adminOverlay').classList.remove('open');
+  $('btnMenuAdmin').classList.remove('open');
+}
+$('btnMenuAdmin').onclick = e => {
+  e.stopPropagation();
+  $('adminDrawer').classList.contains('open') ? fecharMenuAdmin() : abrirMenuAdmin();
+};
+$('adminOverlay').onclick = fecharMenuAdmin;
+$('btnFecharMenuAdmin').onclick = fecharMenuAdmin;
 
 function isoLabel(iso) { const p = String(iso || '').slice(0, 10).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : '—'; }
 function hojeISO(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
@@ -316,7 +504,7 @@ function diasAte(iso) {
   const h = new Date(); h.setHours(0, 0, 0, 0);
   return Math.round((new Date(p[0], p[1] - 1, p[2]) - h) / 86400000);
 }
-function maisUmMes(iso) {   // soma 1 mês mantendo o dia (e respeitando meses mais curtos)
+function maisUmMes(iso) {
   const p = String(iso || '').slice(0, 10).split('-').map(Number);
   let y, m, d;
   if (p.length === 3 && !p.some(isNaN)) [y, m, d] = p; else { const h = new Date(); y = h.getFullYear(); m = h.getMonth() + 1; d = h.getDate(); }
@@ -336,6 +524,31 @@ async function api(path, options = {}) {
   return data;
 }
 
+// Download autenticado (CSV / SQL)
+async function baixarArquivoAdmin(path, fallbackFilename) {
+  try {
+    const r = await fetch(API + path, { headers: { 'X-Admin-Key': chave } });
+    if (r.status === 401) { sair(true); throw new Error('Chave inválida.'); }
+    if (!r.ok) {
+      let msg = 'Erro ao gerar arquivo.';
+      try { const j = await r.json(); if (j.message) msg = j.message; } catch {}
+      throw new Error(msg);
+    }
+    const blob = await r.blob();
+    const disp = r.headers.get('Content-Disposition') || '';
+    const m = disp.match(/filename="([^"]+)"/);
+    const filename = m ? m[1] : fallbackFilename;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 500);
+    toast('Download concluído: ' + filename);
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
 // ----- Login -----
 function erroLogin(m) { const el = $('loginErro'); el.textContent = m; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 6000); }
 async function entrar() {
@@ -345,13 +558,17 @@ async function entrar() {
   try {
     usuarios = await api('/admin/users');
     sessionStorage.setItem('zapadmin_key', chave);
-    $('chaveAdmin').value = ''; $('loginScreen').classList.add('hidden'); $('app').style.display = ''; renderLista();
-    carregarPendencias(true);   // abre o aviso de pagamentos ao entrar
+    $('chaveAdmin').value = ''; $('loginScreen').classList.add('hidden'); $('app').style.display = '';
+    renderLista();
+    carregarPendencias(true);
+    carregarNotificacoes();
+    carregarManutencao();
   } catch (e) { chave = ''; erroLogin(e.message); }
   finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-lock-open"></i> Entrar'; }
 }
 function sair(silencioso) {
   chave = ''; sessionStorage.removeItem('zapadmin_key'); usuarios = []; ultimoQtd = 0;
+  fecharMenuAdmin();
   $('app').style.display = 'none'; $('loginScreen').classList.remove('hidden');
   if (!silencioso) $('chaveAdmin').focus();
 }
@@ -359,9 +576,14 @@ $('btnEntrar').onclick = entrar;
 $('chaveAdmin').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
 $('btnSair').onclick = () => sair(false);
 
-// ----- Lista -----
+// ----- Lista e Relatório por Período -----
 async function carregar() {
-  try { usuarios = await api('/admin/users'); renderLista(); carregarPendencias(false); } catch (e) { toast(e.message, 'error'); }
+  try {
+    usuarios = await api('/admin/users');
+    renderLista();
+    carregarPendencias(false);
+    carregarNotificacoes();
+  } catch (e) { toast(e.message, 'error'); }
 }
 $('btnAtualizar').onclick = async () => { await carregar(); toast('Atualizado', 'info'); };
 function situacao(u) {
@@ -377,10 +599,17 @@ function situacao(u) {
 function renderLista() {
   const ativos = usuarios.filter(u => u.status !== 'inactive');
   const st = u => situacao(u).k;
-  $('rTotal').textContent = usuarios.length; $('rAtivos').textContent = ativos.length;
-  $('rMrr').textContent = money(ativos.reduce((t, u) => t + Number(u.amount || 0), 0));
+  const baseMensal = ativos.reduce((t, u) => t + Number(u.amount || 0), 0);
+  const periodo = $('filtroPeriodo').value || 'mes';
+  const mult = periodo === 'ano' ? 12 : periodo === 'trimestre' ? 3 : 1;
+  $('lblReceita').textContent = periodo === 'ano' ? 'Receita anual projetada' : periodo === 'trimestre' ? 'Receita trimestral (3m)' : 'Receita mensal (ativos)';
+  $('subReceita').textContent = periodo === 'mes' ? 'Base mensal recorrente (MRR)' : `Projeção de ${mult} meses sobre ativos`;
+  $('rTotal').textContent = usuarios.length;
+  $('rAtivos').textContent = ativos.length;
+  $('rMrr').textContent = money(baseMensal * mult);
   $('rVencendo').textContent = ativos.filter(u => st(u) === 'vencendo').length;
   $('rVencidos').textContent = ativos.filter(u => st(u) === 'vencido').length;
+
   const termo = $('busca').value.trim().toLowerCase(), f = $('filtro').value;
   const rows = usuarios.filter(u => `${u.full_name} ${u.email}`.toLowerCase().includes(termo)).filter(u => {
     if (f === 'ativos') return u.status !== 'inactive';
@@ -403,15 +632,17 @@ function renderLista() {
 }
 $('busca').addEventListener('input', renderLista);
 $('filtro').addEventListener('change', renderLista);
+$('filtroPeriodo').addEventListener('change', renderLista);
 
 // ----- PIX padrão (guardado neste navegador) -----
 const PIX_KEY = 'zapadmin_pix_padrao';
 const lerPadrao = () => { try { return JSON.parse(localStorage.getItem(PIX_KEY) || '{}'); } catch { return {}; } };
-$('btnPixPadrao').onclick = () => {
+function abrirPixPadrao() {
   const p = lerPadrao();
   $('pTipo').value = p.tipo || ''; $('pChave').value = p.chave || ''; $('pNome').value = p.nome || ''; $('pBanco').value = p.banco || ''; $('pPayload').value = p.payload || '';
   abrirModal('modalPix');
-};
+}
+$('menuPixPadrao').onclick = () => { fecharMenuAdmin(); abrirPixPadrao(); };
 function lerFormPadrao() { return { tipo: $('pTipo').value, chave: $('pChave').value.trim(), nome: $('pNome').value.trim(), banco: $('pBanco').value.trim(), payload: $('pPayload').value.trim() }; }
 $('btnSalvarPadrao').onclick = () => { localStorage.setItem(PIX_KEY, JSON.stringify(lerFormPadrao())); toast('PIX padrão salvo neste navegador.'); fecharModal('modalPix'); };
 $('btnAplicarTodos').onclick = async () => {
@@ -432,7 +663,7 @@ $('btnAplicarTodos').onclick = async () => {
 };
 $('btnUsarPadrao').onclick = () => {
   const p = lerPadrao();
-  if (!p.chave) return toast('Cadastre antes o "PIX padrão" no topo da página.', 'error');
+  if (!p.chave) return toast('Cadastre antes o "PIX padrão" no menu.', 'error');
   $('fPixTipo').value = p.tipo || ''; $('fPixChave').value = p.chave || ''; $('fPixNome').value = p.nome || ''; $('fBanco').value = p.banco || ''; $('fPayload').value = p.payload || '';
   toast('PIX padrão preenchido.', 'info');
 };
@@ -477,7 +708,7 @@ $('btnSalvar').onclick = async () => {
   } catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
 };
 
-// ======================= INÍCIO: JS ADMIN — instalar, tema, whatsapp, pendências =======================
+// ======================= INÍCIO: JS ADMIN — instalar, tema, whatsapp, pendências e extras =======================
 // ---- Instalar app ----
 let promptInstalar = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; $('btnInstalar').style.display = ''; });
@@ -497,7 +728,7 @@ function aplicarTema() {
   document.querySelectorAll('.tema-btn').forEach(b => b.classList.toggle('ativo', b.dataset.tema === pref));
 }
 document.querySelectorAll('.tema-btn').forEach(b => b.onclick = () => { localStorage.setItem('zapadmin_tema', b.dataset.tema); aplicarTema(); });
-$('btnAparencia').onclick = () => abrirModal('modalAparencia');
+$('menuAparencia').onclick = () => { fecharMenuAdmin(); abrirModal('modalAparencia'); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', aplicarTema);
 aplicarTema();
 
@@ -513,11 +744,16 @@ let pendencias = [], ultimoQtd = 0;
 const TIPO_REQ = { change: 'Troca de plano', renewal: 'Mensalidade / renovação' };
 async function carregarPendencias(abrirSeHouver) {
   try { pendencias = await api('/admin/requests'); } catch { return; }
-  const b = $('badgePend'); b.textContent = pendencias.length; b.style.display = pendencias.length ? '' : 'none';
+  const qtd = pendencias.length;
+  [$('badgePend'), $('badgeMenuPend')].forEach(b => {
+    if (!b) return;
+    b.textContent = qtd;
+    b.style.display = qtd ? '' : 'none';
+  });
   renderPendencias();
-  if (abrirSeHouver && pendencias.length) abrirModal('modalPend');
-  else if (pendencias.length > ultimoQtd) toast('Novo comprovante para conferir!', 'info');
-  ultimoQtd = pendencias.length;
+  if (abrirSeHouver && qtd) abrirModal('modalPend');
+  else if (qtd > ultimoQtd) toast('Novo comprovante para conferir!', 'info');
+  ultimoQtd = qtd;
 }
 function renderPendencias() {
   $('pendLista').innerHTML = pendencias.length ? pendencias.map(p => `
@@ -548,13 +784,105 @@ async function decidir(id, acao) {
     await carregar(); await carregarPendencias(false);
   } catch (e) { toast(e.message, 'error'); }
 }
-$('btnPendencias').onclick = () => { renderPendencias(); abrirModal('modalPend'); };
-setInterval(() => { if (chave) carregarPendencias(false); }, 60000);
+$('menuPendencias').onclick = () => { fecharMenuAdmin(); renderPendencias(); abrirModal('modalPend'); };
+
+// ---- Notificações Admin ----
+let notificacoes = [];
+async function carregarNotificacoes() {
+  try { notificacoes = await api('/admin/notifications'); } catch { return; }
+  const naoLidas = notificacoes.filter(n => !Number(n.is_read)).length;
+  const b = $('badgeNotif');
+  b.textContent = naoLidas;
+  b.style.display = naoLidas ? '' : 'none';
+  $('notifLista').innerHTML = notificacoes.length ? notificacoes.map(n => `
+    <div class="notif-item${Number(n.is_read) ? '' : ' unread'}">
+      <h4>${esc(n.title)}</h4>
+      <p>${esc(n.message)}</p>
+      <div class="dt">${esc(String(n.created_at || '').slice(0, 16).replace('T', ' '))}</div>
+    </div>`).join('') : '<div class="vazio">Nenhuma notificação registrada.</div>';
+}
+$('btnNotif').onclick = async () => { await carregarNotificacoes(); abrirModal('modalNotif'); };
+$('btnMarcarLidas').onclick = async () => {
+  try {
+    await api('/admin/notifications/read', { method: 'POST' });
+    await carregarNotificacoes();
+    toast('Notificações marcadas como lidas.');
+  } catch (e) { toast(e.message, 'error'); }
+};
+
+// ---- Modo Manutenção ----
+async function carregarManutencao() {
+  try {
+    const m = await api('/admin/maintenance');
+    $('chkMaintEnabled').checked = !!m.enabled;
+    $('txtMaintMsg').value = m.message || '';
+    $('maintBanner').classList.toggle('show', !!m.enabled);
+    if (m.message) $('maintBannerTxt').textContent = 'Modo manutenção ativo: ' + m.message;
+  } catch {}
+}
+$('menuManutencao').onclick = async () => { fecharMenuAdmin(); await carregarManutencao(); abrirModal('modalMaint'); };
+$('btnBannerConfig').onclick = async () => { await carregarManutencao(); abrirModal('modalMaint'); };
+$('btnSalvarMaint').onclick = async () => {
+  const btn = $('btnSalvarMaint'); btn.disabled = true;
+  try {
+    await api('/admin/maintenance', {
+      method: 'PUT',
+      body: JSON.stringify({ enabled: $('chkMaintEnabled').checked, message: $('txtMaintMsg').value.trim() })
+    });
+    await carregarManutencao();
+    fecharModal('modalMaint');
+    toast('Configuração de manutenção atualizada.');
+  } catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
+};
+
+// ---- Logs de Acesso ----
+$('menuLogs').onclick = async () => {
+  fecharMenuAdmin();
+  abrirModal('modalLogs');
+  $('logsLista').innerHTML = '<div class="loader"></div>';
+  try {
+    const logs = await api('/admin/access-logs');
+    $('logsLista').innerHTML = logs.length ? logs.map(l => `
+      <div class="log-item">
+        <div><span class="ip">${esc(l.ip || 'IP desconhecido')}</span> · <strong>${esc(l.action || '')}</strong><br><span style="color:var(--text-secondary)">${esc(l.user_agent || '')}</span></div>
+        <div class="dt">${esc(String(l.created_at || '').slice(0, 19).replace('T', ' '))}</div>
+      </div>`).join('') : '<div class="vazio">Nenhum log registrado.</div>';
+  } catch (e) {
+    $('logsLista').innerHTML = `<div class="vazio">${esc(e.message)}</div>`;
+  }
+};
+
+// ---- Health Check R2 ----
+$('menuHealthR2').onclick = async () => {
+  fecharMenuAdmin();
+  try {
+    const r = await api('/admin/health-r2');
+    toast(r.message, r.ok ? 'ok' : 'info');
+  } catch (e) { toast(e.message, 'error'); }
+};
+
+// ---- Exportar CSV e Backup SQL ----
+$('menuExportCsv').onclick = () => { fecharMenuAdmin(); baixarArquivoAdmin('/admin/export-csv', 'zapshoes_assinantes.csv'); };
+$('menuBackupSql').onclick = () => { fecharMenuAdmin(); baixarArquivoAdmin('/admin/backup-sql', 'zapshoes_d1_backup.sql'); };
+$('btnQuickCsv').onclick = () => baixarArquivoAdmin('/admin/export-csv', 'zapshoes_assinantes.csv');
+$('btnQuickSql').onclick = () => baixarArquivoAdmin('/admin/backup-sql', 'zapshoes_d1_backup.sql');
+
+setInterval(() => { if (chave) { carregarPendencias(false); carregarNotificacoes(); } }, 60000);
 // ======================= FIM: JS ADMIN =======================
 
 // ----- Início -----
 if (chave) {
-  (async () => { try { usuarios = await api('/admin/users'); $('loginScreen').classList.add('hidden'); $('app').style.display = ''; renderLista(); carregarPendencias(true); } catch { sair(true); } })();
+  (async () => {
+    try {
+      usuarios = await api('/admin/users');
+      $('loginScreen').classList.add('hidden');
+      $('app').style.display = '';
+      renderLista();
+      carregarPendencias(true);
+      carregarNotificacoes();
+      carregarManutencao();
+    } catch { sair(true); }
+  })();
 } else $('chaveAdmin').focus();
 </script>
 <!-- ======================= FIM: JAVASCRIPT ======================= -->

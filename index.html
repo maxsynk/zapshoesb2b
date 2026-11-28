@@ -112,10 +112,14 @@
   .btn-text {
     padding: 10px 18px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px;
     color: var(--text-primary); cursor: pointer; font-size: 12px; font-weight: 600; letter-spacing: 1px;
-    text-transform: uppercase; display: inline-flex; align-items: center; gap: 8px; transition: all 0.15s;
+    text-transform: uppercase; display: inline-flex; align-items: center; gap: 8px; transition: all 0.15s; position: relative;
   }
   .btn-text:hover { border-color: var(--neon); color: var(--neon); box-shadow: 0 0 16px var(--neon-glow); }
   .btn-text.danger:hover { border-color: var(--error); color: var(--error); box-shadow: 0 0 16px rgba(239,68,68,0.6); }
+  .badge-notif {
+    position: absolute; top: -5px; right: -5px; background: var(--error); color: #fff;
+    border-radius: 10px; padding: 1px 6px; font-size: 10px; font-weight: 800; line-height: 1.3;
+  }
   .hamburger {
     width: 42px; height: 42px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 0; transition: all 0.2s;
@@ -148,6 +152,7 @@
   .pix-qr { display: inline-block; background: #fff; padding: 12px; border-radius: 12px; line-height: 0; }
   .pix-qr img, .pix-qr canvas { max-width: 100%; height: auto; }
   .copia-cola { width: 100%; min-height: 70px; padding: 10px 12px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 11px; resize: vertical; word-break: break-all; }
+
   /* RODAPÉ */
   .rodape { max-width: 1600px; margin: 10px auto 0; padding: 22px 24px 30px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
   .rodape-marca { display: flex; align-items: center; gap: 12px; }
@@ -157,6 +162,7 @@
   .rodape-sub { font-size: 9px; letter-spacing: 3px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; margin-top: 4px; }
   .rodape-direitos { font-size: 11px; color: var(--text-dim); line-height: 1.6; text-align: right; }
   .rodape-versao { margin-left: 8px; font-weight: 700; letter-spacing: 1px; opacity: 0.8; }
+
   /* RECEBIDO */
   .rec-check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 14px 6px 10px; border: 1px solid var(--border); border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-secondary); user-select: none; transition: all 0.15s; margin-top: 8px; }
   .rec-check input { width: 18px; height: 18px; accent-color: var(--success); cursor: pointer; }
@@ -213,7 +219,26 @@
   .card-collapsible .toggle-icon { width: 32px; height: 32px; border-radius: 8px; background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.3); display: flex; align-items: center; justify-content: center; color: var(--neon); font-size: 14px; transition: all 0.3s; flex-shrink: 0; }
   .card-collapsible.open .toggle-icon { transform: rotate(180deg); background: var(--neon); color: #fff; box-shadow: 0 0 16px var(--neon-glow-strong); }
   .card-collapsible .card-body { max-height: 0; overflow: hidden; transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1); padding: 0 24px; }
-  .card-collapsible.open .card-body { max-height: 9000px; padding: 0 24px 24px 24px; }
+  .card-collapsible.open .card-body { max-height: 12000px; padding: 0 24px 24px 24px; }
+
+  /* TERMOS DE USO */
+  .termos-box { background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 12px; padding: 18px; max-height: 380px; overflow-y: auto; font-size: 13px; line-height: 1.65; color: var(--text-secondary); }
+  .termos-box h4 { color: var(--neon); font-size: 15px; margin-bottom: 4px; }
+  .termos-box h5 { color: var(--text-primary); font-size: 13px; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .termos-box p { margin-bottom: 8px; }
+  .termos-box strong { color: var(--text-primary); }
+
+  /* NOTIFICAÇÕES & ONBOARDING */
+  .notif-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+  .notif-item.unread { border-left: 4px solid var(--neon); background: rgba(168,85,247,0.06); }
+  .notif-item h4 { font-size: 13px; margin-bottom: 4px; }
+  .notif-item p { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  .notif-item .dt { font-size: 10px; color: var(--text-dim); margin-top: 6px; }
+  .tour-step { display: none; }
+  .tour-step.active { display: block; animation: fadeIn 0.2s ease-out; }
+  .tour-badge { display: inline-block; background: rgba(168,85,247,0.16); color: var(--neon); border: 1px solid var(--neon); padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-bottom: 10px; }
+  .tour-step h4 { font-size: 16px; margin-bottom: 8px; }
+  .tour-step p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
 
   /* DASH CARDS */
   .dash-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
@@ -329,8 +354,8 @@
   body.tema-claro .login-box, body.tema-auto[data-tema-efetivo="claro"] .login-box { background: rgba(255,255,255,0.95); }
   body.tema-claro .login-logo span, body.tema-claro .rodape-titulo span, body.tema-auto[data-tema-efetivo="claro"] .login-logo span, body.tema-auto[data-tema-efetivo="claro"] .rodape-titulo span { color: var(--text-primary); text-shadow: none; }
   body.tema-claro .topbar, body.tema-auto[data-tema-efetivo="claro"] .topbar { background: rgba(255,255,255,0.85); }
-  body.tema-claro .card, body.tema-claro .pedido-item, body.tema-claro .dash-card, body.tema-claro .sidebar-drawer, body.tema-claro .item-box, body.tema-claro .totais-box, body.tema-claro .det-grid .d,
-  body.tema-auto[data-tema-efetivo="claro"] .card, body.tema-auto[data-tema-efetivo="claro"] .pedido-item, body.tema-auto[data-tema-efetivo="claro"] .dash-card, body.tema-auto[data-tema-efetivo="claro"] .sidebar-drawer, body.tema-auto[data-tema-efetivo="claro"] .item-box, body.tema-auto[data-tema-efetivo="claro"] .totais-box, body.tema-auto[data-tema-efetivo="claro"] .det-grid .d { background: #ffffff; }
+  body.tema-claro .card, body.tema-claro .pedido-item, body.tema-claro .dash-card, body.tema-claro .sidebar-drawer, body.tema-claro .item-box, body.tema-claro .totais-box, body.tema-claro .det-grid .d, body.tema-claro .termos-box,
+  body.tema-auto[data-tema-efetivo="claro"] .card, body.tema-auto[data-tema-efetivo="claro"] .pedido-item, body.tema-auto[data-tema-efetivo="claro"] .dash-card, body.tema-auto[data-tema-efetivo="claro"] .sidebar-drawer, body.tema-auto[data-tema-efetivo="claro"] .item-box, body.tema-auto[data-tema-efetivo="claro"] .totais-box, body.tema-auto[data-tema-efetivo="claro"] .det-grid .d, body.tema-auto[data-tema-efetivo="claro"] .termos-box { background: #ffffff; }
   body.tema-claro .form-row input, body.tema-claro .form-row select, body.tema-claro .form-row textarea, body.tema-claro .login-input, body.tema-claro .busca-pedidos input, body.tema-claro .btn-secondary,
   body.tema-auto[data-tema-efetivo="claro"] .form-row input, body.tema-auto[data-tema-efetivo="claro"] .form-row select, body.tema-auto[data-tema-efetivo="claro"] .form-row textarea, body.tema-auto[data-tema-efetivo="claro"] .login-input, body.tema-auto[data-tema-efetivo="claro"] .busca-pedidos input, body.tema-auto[data-tema-efetivo="claro"] .btn-secondary { background: #ffffff; border-color: #d8d8e0; color: var(--text-primary); }
 
@@ -345,7 +370,7 @@
   body.tema-mono .login-box { background: var(--bg-card); }
   body.tema-mono .topbar { background: color-mix(in srgb, var(--bg-sidebar) 88%, transparent); border-bottom-color: var(--border); }
   body.tema-mono .card, body.tema-mono .sidebar-drawer { background: var(--bg-card); }
-  body.tema-mono .pedido-item, body.tema-mono .dash-card, body.tema-mono .item-box, body.tema-mono .totais-box, body.tema-mono .det-grid .d, body.tema-mono .status-pill, body.tema-mono .item-builder { background: var(--bg-input); }
+  body.tema-mono .pedido-item, body.tema-mono .dash-card, body.tema-mono .item-box, body.tema-mono .totais-box, body.tema-mono .det-grid .d, body.tema-mono .status-pill, body.tema-mono .item-builder, body.tema-mono .termos-box { background: var(--bg-input); }
   body.tema-mono .item-builder { border-color: var(--neon); }
   body.tema-mono .item-box.recebido { background: rgba(34,197,94,0.14); }
   body.tema-mono .form-row input, body.tema-mono .form-row select, body.tema-mono .form-row textarea, body.tema-mono .login-input, body.tema-mono .busca-pedidos input, body.tema-mono .btn-secondary, body.tema-mono .btn-text, body.tema-mono .hamburger { background: var(--bg-input); border-color: var(--border); color: var(--text-primary); }
@@ -443,6 +468,8 @@
   <div class="user-pill"><i class="fas fa-user-circle"></i><span class="label-nome" id="userNome">—</span><span class="perfil-badge">Vendedor</span></div>
   <div class="spacer"></div>
   <span class="user-pill" id="sessionClock" style="display:none"></span>
+  <button class="btn-text" id="btnNotifCli" title="Notificações"><i class="fas fa-bell"></i> <span class="badge-notif" id="badgeNotifCli" style="display:none">0</span></button>
+  <button class="btn-text" id="btnInstalarTop" style="display:none" title="Instalar aplicativo"><i class="fas fa-download"></i> <span>Instalar</span></button>
   <button class="btn-text" id="btnRefresh"><i class="fas fa-sync-alt"></i> <span>Atualizar</span></button>
   <button class="btn-text danger" id="btnSair"><i class="fas fa-sign-out-alt"></i> <span>Sair</span></button>
   <button class="hamburger" id="btnMenu" aria-label="Menu"><span></span><span></span><span></span></button>
@@ -655,12 +682,15 @@
   </div>
 
   <div class="card card-collapsible" data-collapse-id="whatsapp">
-    <div class="card-header" onclick="toggleCardCollapsible(this)"><h3><i class="fab fa-whatsapp"></i> WhatsApp</h3><div class="toggle-icon"><i class="fas fa-chevron-down"></i></div></div>
+    <div class="card-header" onclick="toggleCardCollapsible(this)"><h3><i class="fab fa-whatsapp"></i> WhatsApp e Suporte</h3><div class="toggle-icon"><i class="fas fa-chevron-down"></i></div></div>
     <div class="card-body">
       <div class="form-row"><label>Abrir em</label>
         <select id="cfgWhatsappApp"><option value="desktop">WhatsApp Desktop (recomendado)</option><option value="web">WhatsApp Web</option></select>
       </div>
-      <button class="btn btn-primary" id="btnSalvarWhatsapp"><i class="fas fa-save"></i> Salvar</button>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="btnSalvarWhatsapp"><i class="fas fa-save"></i> Salvar</button>
+        <button class="btn btn-whatsapp" id="btnFalarSuporte" type="button"><i class="fab fa-whatsapp"></i> Falar com suporte</button>
+      </div>
     </div>
   </div>
 
@@ -673,7 +703,7 @@
         <button class="btn btn-secondary tema-btn" data-tema="claro" type="button"><i class="fas fa-sun"></i> Claro</button>
         <button class="btn btn-secondary tema-btn" data-tema="escuro" type="button"><i class="fas fa-moon"></i> Escuro</button>
         <button class="btn btn-secondary tema-btn" data-tema="brancopreto" type="button"><span class="amostra" style="background:linear-gradient(135deg,#fff 50%,#000 50%)"></span> Branco com Preto</button>
-        <button class="btn btn-secondary tema-btn" data-tema="cinzapreto" type="button"><span class="amostra" style="background:linear-gradient(135deg,#28282a 100%,#000 50%)"></span> Cinza com Preto</button>
+        <button class="btn btn-secondary tema-btn" data-tema="cinzapreto" type="button"><span class="amostra" style="background:linear-gradient(135deg,#28282a 30%,#000 50%)"></span> Cinza com Preto</button>
         <button class="btn btn-secondary tema-btn" data-tema="pretobranco" type="button"><span class="amostra" style="background:linear-gradient(135deg,#000 50%,#fff 50%)"></span> Preto com Branco</button>
       </div>
     </div>
@@ -688,6 +718,51 @@
     </div>
   </div>
   <!-- ======================= FIM: CARD BACKUP ======================= -->
+
+  <!-- ======================= INÍCIO: CARD TERMOS DE USO E PRIVACIDADE ======================= -->
+  <div class="card card-collapsible" data-collapse-id="termos">
+    <div class="card-header" onclick="toggleCardCollapsible(this)"><h3><i class="fas fa-scale-balanced"></i> Termos de Uso e Política de Privacidade</h3><div class="toggle-icon"><i class="fas fa-chevron-down"></i></div></div>
+    <div class="card-body">
+      <div class="termos-box">
+        <h4>TERMOS DE USO E POLÍTICA DE PRIVACIDADE</h4>
+        <p><strong>ZAP SHOES B2B — CRM para Calçados</strong></p>
+
+        <h5>1. Objeto</h5>
+        <p>O PROVEDOR (ZAP SHOES) disponibiliza ao ASSINANTE acesso ao sistema ZAP SHOES B2B, plataforma de gestão de clientes e pedidos para o setor calçadista, mediante assinatura mensal, trimestral, semestral ou anual.</p>
+
+        <h5>2. Planos e Pagamento</h5>
+        <p>2.1. Os planos disponíveis, seus preços e limites de usuários são os exibidos no momento da contratação.</p>
+        <p>2.2. O pagamento é realizado via PIX, com comprovante enviado pelo próprio sistema.</p>
+        <p>2.3. A troca de plano é solicitada pelo ASSINANTE e aprovada manualmente pelo PROVEDOR após conferência do comprovante.</p>
+        <p>2.4. O novo plano entra em vigor na data de aprovação, com ciclo integral.</p>
+
+        <h5>3. Do Sigilo dos Dados Operacionais (cláusula-chave)</h5>
+        <p>3.1. O PROVEDOR <strong>não acessa, coleta, armazena em local distinto ou utiliza</strong>, para qualquer fim, os dados operacionais inseridos pelo ASSINANTE, incluindo, mas não se limitando a: cadastro de clientes, pedidos, produtos, valores, custos, margens, anotações e histórico de vendas.</p>
+        <p>3.2. O PROVEDOR atua exclusivamente como <strong>operador</strong> de dados (LGPD art. 5º, VII), sendo o ASSINANTE o <strong>controlador</strong> (art. 5º, VI).</p>
+        <p>3.3. O acesso do PROVEDOR limita-se a metadados de conta (nome da organização, plano, status de pagamento, datas de acesso e contagens agregadas), estritamente necessários à prestação do serviço e à cobrança.</p>
+        <p>3.4. O PROVEDOR mantém <strong>log de auditoria</strong> de todas as ações administrativas, disponível ao ASSINANTE mediante solicitação.</p>
+        <p>3.5. O descumprimento desta cláusula sujeita o PROVEDOR a multa de <strong>R$ 50.000,00 por evento</strong>, sem prejuízo das perdas e danos.</p>
+
+        <h5>4. DPA (Data Processing Agreement)</h5>
+        <p>4.1. O ASSINANTE é o controlador dos dados pessoais inseridos no sistema.</p>
+        <p>4.2. O PROVEDOR trata os dados apenas para operação técnica da plataforma (autenticação, armazenamento, backup), nunca para análise comercial.</p>
+        <p>4.3. O PROVEDOR não compartilha dados com terceiros, exceto gateways de pagamento quando contratados.</p>
+
+        <h5>5. Direitos do ASSINANTE (LGPD)</h5>
+        <p>5.1. Exportar todos os seus dados a qualquer momento (portabilidade — art. 18).</p>
+        <p>5.2. Excluir sua conta e todos os dados associados (art. 18, VI).</p>
+        <p>5.3. Solicitar cópia do log de auditoria do PROVEDOR.</p>
+
+        <h5>6. Cancelamento</h5>
+        <p>6.1. O ASSINANTE pode cancelar a qualquer momento, sem multa.</p>
+        <p>6.2. Após o cancelamento, os dados ficam disponíveis para exportação por 30 dias, sendo excluídos após esse prazo.</p>
+
+        <h5>7. Foro</h5>
+        <p>Fica eleito o foro da comarca de [NOVA SERRANA - MG], com renúncia a qualquer outro.</p>
+      </div>
+    </div>
+  </div>
+  <!-- ======================= FIM: CARD TERMOS DE USO E PRIVACIDADE ======================= -->
 
   <div class="card card-collapsible" data-collapse-id="sobre">
     <div class="card-header" onclick="toggleCardCollapsible(this)"><h3><i class="fas fa-info-circle"></i> Sobre</h3><div class="toggle-icon"><i class="fas fa-chevron-down"></i></div></div>
@@ -725,10 +800,55 @@
   <button class="drawer-item" data-aba="pedidos"><span class="icon"><i class="fas fa-shopping-cart"></i></span><span>Pedidos</span></button>
   <div class="drawer-divider"></div>
   <button class="drawer-item" data-aba="config"><span class="icon"><i class="fas fa-cog"></i></span><span>Configurações</span></button>
+  <button class="drawer-item" id="drawerTour"><span class="icon"><i class="fas fa-compass"></i></span><span>Guia Rápido (3 Passos)</span></button>
+  <button class="drawer-item" id="drawerSuporte"><span class="icon"><i class="fab fa-whatsapp"></i></span><span>Falar com Suporte</span></button>
   <div class="drawer-divider"></div>
   <button class="drawer-item" id="drawerSair"><span class="icon"><i class="fas fa-sign-out-alt"></i></span><span>Sair</span></button>
 </aside>
 <!-- ======================= FIM: MENU LATERAL (DRAWER) ======================= -->
+
+<!-- ======================= INÍCIO: MODAL NOTIFICAÇÕES CLIENTE ======================= -->
+<div class="modal-overlay" id="modalNotifCli">
+  <div class="modal-box" style="max-width:540px">
+    <div class="modal-head"><h3>Notificações</h3><button class="modal-x" onclick="fecharModalNotifCli()" aria-label="Fechar"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body" id="notifCliLista"><div class="empty mini">Carregando...</div></div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary btn-sm" id="btnMarcarLidasCli" type="button"><i class="fas fa-check-double"></i> Marcar como lidas</button>
+      <button class="btn btn-secondary btn-sm" onclick="fecharModalNotifCli()">Fechar</button>
+    </div>
+  </div>
+</div>
+<!-- ======================= FIM: MODAL NOTIFICAÇÕES CLIENTE ======================= -->
+
+<!-- ======================= INÍCIO: MODAL ONBOARDING (3 PASSOS) ======================= -->
+<div class="modal-overlay" id="modalTour">
+  <div class="modal-box" style="max-width:540px">
+    <div class="modal-head"><h3>Bem-vindo ao ZAP SHOES</h3><button class="modal-x" onclick="fecharTour()" aria-label="Fechar"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="tour-step active" data-step="1">
+        <span class="tour-badge">Passo 1 de 3 · Clientes</span>
+        <h4>Cadastre sua carteira de clientes</h4>
+        <p>Na aba <strong>Clientes</strong>, registre lojas e compradores com telefone/WhatsApp, endereço e ponto de referência para agilizar entregas e cobranças.</p>
+      </div>
+      <div class="tour-step" data-step="2">
+        <span class="tour-badge">Passo 2 de 3 · Pedidos e PDF</span>
+        <h4>Monte pedidos e gere o PDF do cliente</h4>
+        <p>Na aba <strong>Pedidos</strong>, adicione modelos, cores, grades e pares. O PDF gerado oculta automaticamente fabricante e custos internos para envio seguro no WhatsApp.</p>
+      </div>
+      <div class="tour-step" data-step="3">
+        <span class="tour-badge">Passo 3 de 3 · Marca, Assinatura e Backup</span>
+        <h4>Personalize sua marca e proteja seus dados</h4>
+        <p>Em <strong>Configurações</strong>, adicione sua logo e nome de vendas, acompanhe o vencimento/PIX do seu plano, leia os Termos LGPD e exporte seu backup JSON sempre que quiser.</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary btn-sm" id="btnTourPrev" type="button" disabled><i class="fas fa-arrow-left"></i> Anterior</button>
+      <button class="btn btn-primary btn-sm" id="btnTourNext" type="button">Próximo <i class="fas fa-arrow-right"></i></button>
+      <button class="btn btn-secondary btn-sm" onclick="fecharTour()">Pular</button>
+    </div>
+  </div>
+</div>
+<!-- ======================= FIM: MODAL ONBOARDING ======================= -->
 
 <!-- ======================= INÍCIO: MODAL DETALHES DO PEDIDO ======================= -->
 <div class="modal-overlay" id="modalPedido">
@@ -788,10 +908,9 @@
 <!-- ======================= INÍCIO: BLOCO JAVASCRIPT ======================= -->
 <script>
 // ----- INÍCIO: JS 1 — CONSTANTES E ESTADO -----
-const APP_VERSION = "6.1";
+const APP_VERSION = "6.2";
 const API = 'https://zapshoesb2b.maxcalcadosmax.workers.dev';
-// Os produtos do pedido (fabricante, transportadora etc.) ficam empacotados em JSON dentro do campo
-// product_model, com este prefixo. Assim o Worker atual continua funcionando sem alterações.
+const SUPORTE_WHATSAPP = '5537999999999';
 const PACK = '@@ZAP2@@';
 let token = '', currentUser = null, clients = [], orders = [], sessionExpiry = 0, sessionTimer = null, statusTimer = null;
 let draftItems = [], editingItem = -1, pdfCtx = null;
@@ -835,7 +954,6 @@ function restaurarColapsaveis() {
   const abertos = JSON.parse(localStorage.getItem('zap_abertos') || '["marca"]');
   document.querySelectorAll('.card-collapsible').forEach(c => c.classList.toggle('open', abertos.includes(c.dataset.collapseId)));
 }
-// Tema claro/escuro/automático
 function getTema() { return localStorage.getItem('zap_tema') || 'auto'; }
 function aplicarTema() {
   const pref = getTema();
@@ -857,9 +975,15 @@ document.querySelectorAll('.tema-btn').forEach(b => b.addEventListener('click', 
   toast('Tema: ' + ({ auto: 'Automático', claro: 'Claro', escuro: 'Escuro', brancopreto: 'Branco com Preto', cinzapreto: 'Cinza com Preto', pretobranco: 'Preto com Branco' })[b.dataset.tema]);
 }));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (getTema() === 'auto') aplicarTema(); });
-// WhatsApp (preferência de abertura)
+
+function abrirSuporte() {
+  const msg = encodeURIComponent(`Olá! Preciso de suporte no ZAP SHOES CRM (${currentUser?.email || ''}).`);
+  window.open(`https://wa.me/${SUPORTE_WHATSAPP}?text=${msg}`, '_blank', 'noopener');
+}
 $('btnSalvarWhatsapp').onclick = () => { localStorage.setItem('zap_whatsapp_app', $('cfgWhatsappApp').value); toast('WhatsApp salvo'); };
 $('cfgWhatsappApp').value = localStorage.getItem('zap_whatsapp_app') || 'desktop';
+$('btnFalarSuporte').onclick = abrirSuporte;
+$('drawerSuporte').onclick = () => { fecharSidebar(); abrirSuporte(); };
 // ----- FIM: JS 2 -----
 
 // ----- INÍCIO: JS 2B — MARCA PERSONALIZADA (logo + nome de vendas) -----
@@ -993,6 +1117,7 @@ async function login() {
     if (data.user && !data.user.email) data.user.email = email;
     saveLocalSession(data); $('loginSenha').value = '';
     iniciarApp(); toast('Bem-vindo, ' + (currentUser.name || ''));
+    verificarTourPrimeiroLogin();
   } catch (e) { erroLogin(e.message); $('loginSenha').value = ''; }
   finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Entrar'; }
 }
@@ -1026,7 +1151,7 @@ function iniciarApp() {
   clearInterval(sessionTimer); clearInterval(statusTimer);
   sessionTimer = setInterval(updateSessionClock, 30000);
   statusTimer = setInterval(verificarStatus, 30000);
-  irParaAba('dashboard'); resetOrderForm(); loadBrand(); loadAll(); loadAssinatura(); atualizarCardInstalar();
+  irParaAba('dashboard'); resetOrderForm(); loadBrand(); loadAll(); loadAssinatura(); loadNotificacoesCli(); atualizarCardInstalar();
 }
 async function restoreSession() {
   try {
@@ -1038,6 +1163,52 @@ async function restoreSession() {
   } catch { clearLocalSession(); return false; }
 }
 // ----- FIM: JS 3 -----
+
+// ----- INÍCIO: JS 3D — NOTIFICAÇÕES DO CLIENTE E ONBOARDING (3 PASSOS) -----
+async function loadNotificacoesCli() {
+  try {
+    const rows = await api('/me/notifications');
+    const naoLidas = (rows || []).filter(n => !Number(n.is_read)).length;
+    const b = $('badgeNotifCli');
+    b.textContent = naoLidas;
+    b.style.display = naoLidas ? '' : 'none';
+    $('notifCliLista').innerHTML = rows.length ? rows.map(n => `
+      <div class="notif-item${Number(n.is_read) ? '' : ' unread'}">
+        <h4>${esc(n.title)}</h4>
+        <p>${esc(n.message)}</p>
+        <div class="dt">${esc(String(n.created_at || '').slice(0, 16).replace('T', ' '))}</div>
+      </div>`).join('') : '<div class="empty mini">Nenhuma notificação por enquanto.</div>';
+  } catch {}
+}
+function fecharModalNotifCli() { $('modalNotifCli').classList.remove('open'); }
+$('btnNotifCli').onclick = async () => { await loadNotificacoesCli(); $('modalNotifCli').classList.add('open'); };
+$('btnMarcarLidasCli').onclick = async () => {
+  try {
+    await api('/me/notifications/read', { method: 'POST' });
+    await loadNotificacoesCli();
+    toast('Notificações marcadas como lidas.');
+  } catch (e) { toast(e.message, 'error'); }
+};
+
+let tourPasso = 1;
+function renderTourPasso() {
+  document.querySelectorAll('.tour-step').forEach(s => s.classList.toggle('active', Number(s.dataset.step) === tourPasso));
+  $('btnTourPrev').disabled = tourPasso <= 1;
+  $('btnTourNext').innerHTML = tourPasso >= 3 ? '<i class="fas fa-check"></i> Concluir' : 'Próximo <i class="fas fa-arrow-right"></i>';
+}
+function abrirTour() { tourPasso = 1; renderTourPasso(); $('modalTour').classList.add('open'); }
+function fecharTour() {
+  $('modalTour').classList.remove('open');
+  if (currentUser?.id) localStorage.setItem('zap_tour_done_' + currentUser.id, '1');
+}
+function verificarTourPrimeiroLogin() {
+  if (!currentUser?.id) return;
+  if (!localStorage.getItem('zap_tour_done_' + currentUser.id)) abrirTour();
+}
+$('btnTourPrev').onclick = () => { if (tourPasso > 1) { tourPasso--; renderTourPasso(); } };
+$('btnTourNext').onclick = () => { if (tourPasso < 3) { tourPasso++; renderTourPasso(); } else fecharTour(); };
+$('drawerTour').onclick = () => { fecharSidebar(); abrirTour(); };
+// ----- FIM: JS 3D -----
 
 // ----- INÍCIO: JS 4 — NAVEGAÇÃO (ABAS E MENU LATERAL) -----
 function irParaAba(nome) {
@@ -1055,16 +1226,17 @@ $('sidebarOverlay').onclick = fecharSidebar;
 document.querySelectorAll('.drawer-item[data-aba]').forEach(b => b.onclick = () => { irParaAba(b.dataset.aba); fecharSidebar(); });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if ($('modalPlano').classList.contains('open')) fecharModalPlano();
+  if ($('modalTour').classList.contains('open')) fecharTour();
+  else if ($('modalNotifCli').classList.contains('open')) fecharModalNotifCli();
+  else if ($('modalPlano').classList.contains('open')) fecharModalPlano();
   else if ($('modalPdf').classList.contains('open')) fecharModalPdf();
   else if ($('modalPedido').classList.contains('open')) fecharModalPedido();
   else fecharSidebar();
 });
-$('btnRefresh').onclick = async () => { toast('Atualizando...', 'info'); await verificarStatus(); await loadAll(); toast('Atualizado'); };
+$('btnRefresh').onclick = async () => { toast('Atualizando...', 'info'); await verificarStatus(); await loadAll(); await loadNotificacoesCli(); toast('Atualizado'); };
 // ----- FIM: JS 4 -----
 
 // ----- INÍCIO: JS 5 — PEDIDO: EMPACOTAR / DESEMPACOTAR PRODUTOS -----
-// Cada produto: { manufacturer, model, color, grade, packaging, qty, price, cost }
 function unpackOrder(o) {
   const pm = String(o.product_model || '');
   if (pm.startsWith(PACK)) {
@@ -1073,7 +1245,6 @@ function unpackOrder(o) {
       return { items: Array.isArray(d.items) ? d.items : [], carrier: d.carrier || '', pay: d.pay || {} };
     } catch {}
   }
-  // Pedido antigo (um produto só, formato anterior)
   return { items: [{ manufacturer: '', model: pm, color: o.color || '', grade: o.grade || '', packaging: o.packaging || '',
     qty: num(o.quantity), price: num(o.unit_price), cost: num(o.purchase_price) }], carrier: '', pay: {} };
 }
@@ -1136,12 +1307,11 @@ async function deleteClient(id) {
   if (!c || !confirm(`Excluir o cliente "${c.name}"? Esta ação não pode ser desfeita.`)) return;
   try { await api('/clients/' + encodeURIComponent(id), { method: 'DELETE' }); toast('Cliente excluído.'); await loadAll(); } catch (e) { toast(e.message, 'error'); }
 }
-// Abre o WhatsApp do cliente (com texto opcional)
 function whatsapp(phone, texto) {
   const digits = String(phone || '').replace(/\D/g, '');
   if (!digits) return toast('Este cliente não possui telefone cadastrado.', 'error');
   const full = digits.startsWith('55') ? digits : '55' + digits;
-  const q = texto ? (text => text)(encodeURIComponent(texto)) : '';
+  const q = texto ? encodeURIComponent(texto) : '';
   const web = 'https://wa.me/' + full + (q ? '?text=' + q : '');
   const modo = localStorage.getItem('zap_whatsapp_app') || 'desktop';
   const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -1276,7 +1446,6 @@ function orderPayload() {
     discount: $('ordDesconto').value, freight: $('ordFrete').value, total: $('ordTotal').value, status: $('ordStatus').value,
     pay: { paid: num($('ordPago').value), due: $('ordVencimento').value || '' } });
 }
-// Marcar/desmarcar "Recebido" direto no pedido aberto (salva na hora)
 async function toggleRecebido(orderId, idx, el) {
   const o = findOrder(orderId); if (!o || !o._items[idx]) return;
   const marcado = el.checked, items = o._items.map(i => ({ ...i }));
@@ -1295,7 +1464,7 @@ async function toggleRecebido(orderId, idx, el) {
 $('btnSalvarPedido').onclick = async () => {
   if (!clients.length) return toast('Cadastre um cliente antes de criar um pedido.', 'error');
   if (!$('ordCliente').value) return toast('Selecione o cliente.', 'error');
-  if ($('itModelo').value.trim() && !commitItem()) return;   // produto digitado e ainda não adicionado
+  if ($('itModelo').value.trim() && !commitItem()) return;
   if (!draftItems.length) return toast('Adicione ao menos um produto ao pedido.', 'error');
   const id = $('pedidoId').value, btn = $('btnSalvarPedido'); btn.disabled = true;
   try {
@@ -1313,7 +1482,6 @@ function resetOrderForm() {
 }
 $('btnLimparPedido').onclick = resetOrderForm;
 
-// Editar pedido; com focarProduto=true já posiciona no campo para acrescentar um novo produto
 function editOrder(id, focarProduto = false) {
   const o = findOrder(id); if (!o) return;
   fecharModalPedido();
@@ -1384,7 +1552,6 @@ function renderRecentOrders() {
 $('buscaPedidos').addEventListener('input', renderOrders);
 $('btnLimparBuscaPedidos').onclick = () => { $('buscaPedidos').value = ''; renderOrders(); };
 
-// Modal de detalhes
 function abrirPedido(id) {
   const o = findOrder(id); if (!o) return;
   const cli = findClient(o.client_id), t = orderTotals(o._items);
@@ -1439,13 +1606,11 @@ $('modalPedido').addEventListener('click', e => { if (e.target === $('modalPedid
 // ----- FIM: JS 9 -----
 
 // ----- INÍCIO: JS 10 — PDF DO PEDIDO E ENVIO PELO WHATSAPP -----
-// O PDF é a versão do CLIENTE: não inclui Fabricante nem custos.
 const moneyPdf = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const slug = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'cliente';
 
 function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('img')); i.src = src; }); }
-let zapLogoCache;   // undefined = ainda não tentou; null = logo.png indisponível
-// Remove as margens transparentes do PNG para a logo ocupar toda a largura disponível
+let zapLogoCache;
 function recortarTransparencia(im) {
   const W0 = im.naturalWidth, H0 = im.naturalHeight, c = document.createElement('canvas');
   c.width = W0; c.height = H0;
@@ -1473,7 +1638,6 @@ async function gerarPdf(id) {
   const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const W = doc.internal.pageSize.getWidth(), M = 14, cli = findClient(o.client_id), t = orderTotals(o._items);
 
-  // Cabeçalho: marca do vendedor em destaque + marca ZAP SHOES no canto
   const temMarca = !!(brand.name || brand.sub || brand.logo), zap = await getZapLogo();
   const fit = (iw, ih, maxW, maxH) => { const k = Math.min(maxW / iw, maxH / ih); return { w: iw * k, h: ih * k }; };
   let hx = M, ny = 16;
@@ -1504,13 +1668,12 @@ async function gerarPdf(id) {
   }
   doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(124, 58, 237); doc.text('Resumo do Pedido', hx, ny);
   doc.setFont('helvetica', 'normal'); doc.setTextColor(110, 110, 120); doc.text(orderNum(o) + '  |  ' + dateLabel(o.created_at), hx, ny + 5.5);
-  if (temMarca) {   // marca ZAP SHOES no canto direito
+  if (temMarca) {
     if (zap) { const d = fit(zap.w, zap.h, 30, 10); doc.addImage(zap.data, 'PNG', W - M - d.w, 7, d.w, d.h); }
     else { doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(124, 58, 237); doc.text('ZAP SHOES', W - M, 12, { align: 'right' }); }
   }
   doc.setDrawColor(124, 58, 237); doc.setLineWidth(0.8); doc.line(M, 34.5, W - M, 34.5); doc.setLineWidth(0.2);
 
-  // Cliente
   doc.setTextColor(30, 30, 40);
   let y = 41;
   const bloco = (titulo, linhas) => {
@@ -1523,7 +1686,6 @@ async function gerarPdf(id) {
   bloco('CLIENTE', [o.client_name || '-', cli?.cpf_cnpj ? 'CPF/CNPJ: ' + cli.cpf_cnpj : '', cli?.phone ? 'Telefone: ' + cli.phone : '', end, cli?.reference_point ? 'Referencia: ' + cli.reference_point : '']);
   if (o._carrier) bloco('TRANSPORTADORA', [o._carrier]);
 
-  // Tabela de produtos (sem fabricante e sem custo)
   doc.autoTable({
     startY: y + 1, margin: { left: M, right: M }, theme: 'grid',
     head: [['#', 'Produto', 'Cor', 'Grade', 'Embalagem', 'Pares', 'Preco', 'Subtotal']],
@@ -1533,7 +1695,6 @@ async function gerarPdf(id) {
     columnStyles: { 0: { cellWidth: 8, halign: 'center' }, 5: { halign: 'center' }, 6: { halign: 'right' }, 7: { halign: 'right' } }
   });
 
-  // Totais
   let fy = doc.lastAutoTable.finalY + 8;
   if (fy > 245) { doc.addPage(); fy = 20; }
   const lin = (rotulo, valor, bold, size) => {
@@ -1548,7 +1709,6 @@ async function gerarPdf(id) {
   doc.setDrawColor(124, 58, 237); doc.line(W - M - 62, fy - 3, W - M, fy - 3); fy += 2;
   doc.setTextColor(124, 58, 237); lin('TOTAL:', moneyPdf(o.total), true, 13);
 
-  // Rodapé em todas as páginas
   const pages = doc.getNumberOfPages();
   for (let p = 1; p <= pages; p++) {
     doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(120, 120, 130);
@@ -1579,12 +1739,10 @@ $('btnPdfWhats').onclick = async () => {
   const { blob, order: o, cli, filename } = pdfCtx;
   const texto = `Olá${o.client_name ? ', ' + o.client_name : ''}! Segue o resumo do seu pedido ${orderNum(o)} - Total: ${moneyPdf(o.total)}. Qualquer dúvida, estou à disposição!`;
   const file = new File([blob], filename, { type: 'application/pdf' });
-  // Celular: compartilha o PDF direto (escolha o WhatsApp e o contato)
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: filename, text: texto }); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }
   }
-  // Computador: baixa o PDF e abre a conversa do cliente (o anexo é arrastado/selecionado na conversa)
   baixarPdf();
   if (!cli?.phone) return toast('PDF baixado. O cliente não tem telefone cadastrado para abrir o WhatsApp.', 'error');
   whatsapp(cli.phone, texto);
@@ -1723,7 +1881,7 @@ function msgSemCompra(id) {
 }
 // ----- FIM: JS 10B -----
 
-// ----- INÍCIO: JS 10C — ASSINATURA (vencimento, PIX e QR code) -----
+// ----- INÍCIO: JS 10C — ASSINATURA (vencimento, uso do plano, PIX e QR code) -----
 let assinatura = null;
 function diasAte(iso) {
   const p = String(iso || '').slice(0, 10).split('-').map(Number);
@@ -1744,7 +1902,7 @@ async function loadAssinatura() {
   const box = $('assinaturaBox');
   try { assinatura = await api('/me/subscription'); }
   catch (e) { assinatura = null; box.innerHTML = '<div class="empty mini">Não foi possível carregar sua assinatura agora. Toque em "Atualizar" para tentar de novo.</div>'; return; }
-  renderAssinatura(); renderPlanos(); loadPedidosPlano();   // planos e pedidos de plano
+  renderAssinatura(); renderPlanos(); loadPedidosPlano();
 }
 function renderAssinatura() {
   const a = assinatura || {}, box = $('assinaturaBox');
@@ -1753,16 +1911,28 @@ function renderAssinatura() {
   }
   const dias = diasAte(a.due_date);
   let badge = '';
+  let usoTxt = '1/1 usuário ativo';
+  if (/2\s*usuário/i.test(String(a.plan || ''))) usoTxt = '1/2 usuários ativos';
   if (dias !== null) {
-    if (dias < 0) badge = `<span class="status-ped status-cancelled">Vencida há ${-dias} dia(s)</span>`;
-    else if (dias === 0) badge = '<span class="status-ped status-processing">Vence hoje</span>';
-    else if (dias <= 5) badge = `<span class="status-ped status-processing">Vence em ${dias} dia(s)</span>`;
-    else badge = '<span class="status-ped status-done">Em dia</span>';
+    if (dias < 0) {
+      badge = `<span class="status-ped status-cancelled">Vencida há ${-dias} dia(s)</span>`;
+      usoTxt += ` · Vencido há ${-dias}d`;
+    } else if (dias === 0) {
+      badge = '<span class="status-ped status-processing">Vence hoje</span>';
+      usoTxt += ' · Vence hoje';
+    } else if (dias <= 5) {
+      badge = `<span class="status-ped status-processing">Vence em ${dias} dia(s)</span>`;
+      usoTxt += ` · ${dias} dia(s) restantes`;
+    } else {
+      badge = '<span class="status-ped status-done">Em dia</span>';
+      usoTxt += ` · ${dias} dia(s) restantes`;
+    }
   }
   const v = x => esc(x || '—');
   box.innerHTML = `
     <div class="det-grid">
       <div class="d"><div class="k">Plano</div><div class="v">${v(a.plan)}</div></div>
+      <div class="d"><div class="k">Uso do plano</div><div class="v">${esc(usoTxt)}</div></div>
       <div class="d"><div class="k">Valor da mensalidade</div><div class="v">${a.amount ? esc(money(a.amount)) : '—'}</div></div>
       <div class="d"><div class="k">Vencimento</div><div class="v">${a.due_date ? esc(isoLabel(a.due_date)) : '—'}</div></div>
       <div class="d"><div class="k">Situação</div><div class="v">${badge || '—'}</div></div>
@@ -1801,7 +1971,6 @@ const planoNome = (c, s) => `${PLANOS[c].label} · ${s} usuário${s > 1 ? 's' : 
 const STATUS_REQ = { awaiting_payment: ['status-pending', 'Aguardando pagamento'], proof_sent: ['status-processing', 'Comprovante em análise'], approved: ['status-done', 'Aprovado'], rejected: ['status-cancelled', 'Recusado'] };
 let escolha = null, pedidosPlano = [], reqAtual = null;
 
-// --- PIX copia e cola com valor (BR Code) ---
 const tlv = (id, v) => id + String(v.length).padStart(2, '0') + v;
 function crc16(s) { let c = 0xFFFF; for (let i = 0; i < s.length; i++) { c ^= s.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; } return c.toString(16).toUpperCase().padStart(4, '0'); }
 const pixTxt = (s, max) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ]/g, '').toUpperCase().trim().slice(0, max);
@@ -1820,7 +1989,6 @@ function gerarPix(a, valor) {
   return corpo + crc16(corpo);
 }
 
-// --- Grade de planos ---
 function renderPlanos() {
   const box = $('planosBox'); if (!box) return;
   const atual = assinatura?.plan || '';
@@ -1840,7 +2008,6 @@ async function contratar() {
   catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
 }
 
-// --- Tela de pagamento ---
 function abrirPagamento(r) {
   reqAtual = r;
   $('planoTitulo').textContent = r.kind === 'renewal' ? 'Renovação da assinatura' : 'Troca de plano';
@@ -1858,7 +2025,6 @@ function abrirPagamento(r) {
 }
 function fecharModalPlano() { $('modalPlano').classList.remove('open'); reqAtual = null; }
 
-// --- Comprovante: imagem comprimida ou PDF pequeno ---
 function lerComprovante(file) {
   return new Promise((ok, erro) => {
     const fr = new FileReader(); fr.onerror = () => erro(new Error('Não foi possível ler o arquivo.'));
@@ -1886,7 +2052,6 @@ $('btnEnviarComp').onclick = async () => {
 };
 $('modalPlano').addEventListener('click', e => { if (e.target === $('modalPlano')) fecharModalPlano(); });
 
-// --- Lista dos meus pedidos ---
 async function loadPedidosPlano() {
   try { pedidosPlano = await api('/me/plan-requests'); } catch { return; }
   const box = $('pedidosPlano');
@@ -1902,8 +2067,27 @@ function reabrirPedido(id) { const r = pedidosPlano.find(x => x.id === id); if (
 // ----- INÍCIO: JS 10D — INSTALAR COMO APLICATIVO (PWA) -----
 let promptInstalar = null;
 const jaInstalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; atualizarCardInstalar(); });
-window.addEventListener('appinstalled', () => { promptInstalar = null; atualizarCardInstalar(); toast('Aplicativo instalado!'); });
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  promptInstalar = e;
+  if (!jaInstalado()) $('btnInstalarTop').style.display = '';
+  atualizarCardInstalar();
+});
+window.addEventListener('appinstalled', () => {
+  promptInstalar = null;
+  $('btnInstalarTop').style.display = 'none';
+  atualizarCardInstalar();
+  toast('Aplicativo instalado!');
+});
+async function acionarInstalarPwa() {
+  if (!promptInstalar) return;
+  promptInstalar.prompt();
+  try { await promptInstalar.userChoice; } catch {}
+  promptInstalar = null;
+  $('btnInstalarTop').style.display = 'none';
+  atualizarCardInstalar();
+}
+$('btnInstalarTop').onclick = acionarInstalarPwa;
 function atualizarCardInstalar() {
   const box = $('instalarBox'); if (!box) return;
   const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -1912,7 +2096,7 @@ function atualizarCardInstalar() {
   else if (ios) box.innerHTML = '<p style="font-size:12px;color:var(--text-secondary);line-height:1.7">No iPhone/iPad: toque em <strong>Compartilhar</strong> <i class="fas fa-arrow-up-from-bracket"></i> e depois em <strong>Adicionar à Tela de Início</strong>.</p>';
   else box.innerHTML = '<p style="font-size:12px;color:var(--text-secondary);line-height:1.7">Para instalar, abra o menu do navegador (⋮) e escolha <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>. Se a opção não aparecer, abra o sistema no Chrome ou no Edge.</p>';
   const b = $('btnInstalarApp');
-  if (b) b.onclick = async () => { if (!promptInstalar) return; promptInstalar.prompt(); try { await promptInstalar.userChoice; } catch {} promptInstalar = null; atualizarCardInstalar(); };
+  if (b) b.onclick = acionarInstalarPwa;
 }
 atualizarCardInstalar();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1927,12 +2111,30 @@ getZapLogo().then(z => {
 });
 // ----- FIM: JS 11B -----
 
-// ======================= INÍCIO: JS — EXPORTAR DADOS =======================
-$('btnExportar').onclick = () => {
-  const dados = { exportado_em: new Date().toISOString(), app: 'ZAP SHOES CRM', clientes: clients, pedidos: orders.map(({ _items, _carrier, _pay, ...o }) => ({ ...o, produtos: _items, transportadora: _carrier, pagamento: _pay })) };
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' }));
-  a.download = 'zapshoes_backup_' + hojeISO() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  toast('Backup baixado.');
+// ======================= INÍCIO: JS — EXPORTAR DADOS (/me/export) =======================
+$('btnExportar').onclick = async () => {
+  const btn = $('btnExportar'); btn.disabled = true;
+  try {
+    let dados;
+    try {
+      dados = await api('/me/export');
+    } catch {
+      dados = {
+        exportado_em: new Date().toISOString(),
+        app: 'ZAP SHOES CRM',
+        clientes: clients,
+        pedidos: orders.map(({ _items, _carrier, _pay, ...o }) => ({ ...o, produtos: _items, transportadora: _carrier, pagamento: _pay }))
+      };
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' }));
+    a.download = 'zapshoes_backup_' + hojeISO() + '.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('Backup baixado.');
+  } finally {
+    btn.disabled = false;
+  }
 };
 // ======================= FIM: JS — EXPORTAR DADOS =======================
 
