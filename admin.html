@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>ZAP SHOES — Administração</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23a855f7'/><text x='50' y='68' font-size='60' font-weight='900' text-anchor='middle' fill='white' font-family='Arial'>A</text></svg>">
+<meta name="theme-color" content="#a855f7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- ======================= INÍCIO: CSS ======================= -->
+<style>
+  :root {
+    --bg-main: #0a0612; --bg-deep: #1a0a2e; --bg-card: #1a1726; --bg-input: rgba(0,0,0,0.5); --border: #2a2438;
+    --text-primary: #f0f0f5; --text-secondary: #9a94a8; --text-dim: #6a6480;
+    --neon: #a855f7; --neon-alt: #d946ef; --neon-glow: rgba(168,85,247,0.6); --neon-glow-strong: rgba(168,85,247,0.9);
+    --success: #22c55e; --warning: #f59e0b; --error: #ef4444; --info: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { font-family: 'Inter', sans-serif; background: radial-gradient(circle at 50% -20%, var(--bg-deep) 0%, var(--bg-main) 60%, #000 100%); color: var(--text-primary); min-height: 100vh; overflow-x: hidden; }
+  button, input, select, textarea { font-family: inherit; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* LOGIN */
+  .login-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 900; background: radial-gradient(circle at 50% 40%, rgba(168,85,247,0.15) 0%, transparent 50%), var(--bg-main); }
+  .login-screen.hidden { display: none; }
+  .login-box { width: 100%; max-width: 420px; background: rgba(0,0,0,0.4); border: 2px solid var(--neon); border-radius: 20px; padding: 36px 30px; box-shadow: 0 0 60px var(--neon-glow); }
+  .login-logo { font-size: 26px; font-weight: 900; letter-spacing: 3px; color: var(--neon); text-align: center; text-transform: uppercase; text-shadow: 0 0 20px var(--neon-glow-strong); }
+  .login-logo span { color: var(--text-primary); }
+  .login-sub { font-size: 11px; font-weight: 600; letter-spacing: 6px; color: var(--text-secondary); text-align: center; text-transform: uppercase; margin: 6px 0 26px; }
+  .login-input { width: 100%; padding: 14px 16px; background: rgba(0,0,0,0.6); border: 1px solid var(--border); border-radius: 12px; color: var(--text-primary); font-size: 15px; outline: none; margin-bottom: 14px; }
+  .login-input:focus { border-color: var(--neon); box-shadow: 0 0 16px var(--neon-glow); }
+  .login-erro { color: var(--error); font-size: 13px; text-align: center; padding: 10px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px; margin-top: 14px; display: none; }
+  .login-erro.show { display: block; }
+
+  /* BOTÕES / FORM */
+  .btn { padding: 11px 20px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.15s; }
+  .btn-primary { background: linear-gradient(135deg, var(--neon), var(--neon-alt)); color: #fff; box-shadow: 0 0 16px var(--neon-glow); }
+  .btn-primary:hover:not(:disabled) { box-shadow: 0 0 28px var(--neon-glow-strong); transform: translateY(-2px); }
+  .btn:disabled { opacity: 0.55; cursor: wait; }
+  .btn-secondary { background: rgba(255,255,255,0.04); color: var(--text-primary); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--neon); }
+  .btn-danger { background: var(--error); color: #fff; }
+  .btn-sm { padding: 8px 14px; font-size: 11px; }
+  .form-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .form-row label { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); }
+  .form-row input, .form-row select, .form-row textarea { padding: 12px 14px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 14px; outline: none; }
+  .form-row select option { background: var(--bg-card); }
+  .form-row textarea { resize: vertical; min-height: 80px; font-size: 12px; word-break: break-all; }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--neon); box-shadow: 0 0 12px var(--neon-glow); }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 14px; }
+  .dica { font-size: 11px; color: var(--text-dim); margin: -6px 0 14px; line-height: 1.5; }
+
+  /* APP */
+  .topbar { padding: 14px 24px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; position: sticky; top: 0; z-index: 100; background: rgba(10,6,18,0.8); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(168,85,247,0.15); }
+  .topbar .titulo { font-size: 15px; font-weight: 900; letter-spacing: 3px; color: var(--neon); text-transform: uppercase; text-shadow: 0 0 14px var(--neon-glow); }
+  .topbar .titulo span { color: var(--text-primary); }
+  .topbar .badge { background: var(--neon); color: #fff; padding: 2px 10px; border-radius: 10px; font-size: 9px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+  .topbar .spacer { flex: 1; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 22px 24px 60px; }
+  .resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .res-card { padding: 16px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-left: 4px solid var(--neon); border-radius: 12px; }
+  .res-card.ok { border-left-color: var(--success); } .res-card.warn { border-left-color: var(--warning); } .res-card.bad { border-left-color: var(--error); } .res-card.info { border-left-color: var(--info); }
+  .res-card .l { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
+  .res-card .v { font-size: 22px; font-weight: 800; }
+  .filtros { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filtros input { flex: 1; min-width: 220px; padding: 12px 16px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 14px; outline: none; }
+  .filtros select { padding: 12px 14px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 13px; outline: none; }
+  .filtros select option { background: var(--bg-card); }
+  .cli { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; cursor: pointer; transition: all 0.15s; animation: fadeIn 0.25s ease-out; }
+  .cli:hover { border-color: var(--neon); }
+  .cli.inativo { opacity: 0.6; }
+  .cli h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .cli .meta { font-size: 12px; color: var(--text-secondary); display: flex; gap: 14px; flex-wrap: wrap; }
+  .cli .meta strong { color: var(--neon); }
+  .pill { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; display: inline-block; white-space: nowrap; }
+  .p-ok { background: rgba(34,197,94,0.15); color: var(--success); border: 1px solid var(--success); }
+  .p-warn { background: rgba(245,158,11,0.15); color: var(--warning); border: 1px solid var(--warning); }
+  .p-bad { background: rgba(239,68,68,0.15); color: var(--error); border: 1px solid var(--error); }
+  .p-off { background: rgba(154,148,168,0.15); color: var(--text-secondary); border: 1px solid var(--text-dim); }
+  .vazio { text-align: center; padding: 40px 20px; color: var(--text-dim); }
+  .loader { width: 44px; height: 44px; border: 3px solid var(--border); border-top-color: var(--neon); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 40px auto; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(4px); z-index: 800; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.2s ease-out; }
+  .modal-box { width: 100%; max-width: 760px; max-height: 92vh; overflow-y: auto; background: var(--bg-card); border: 1px solid var(--neon); border-radius: 16px; box-shadow: 0 0 40px var(--neon-glow); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 22px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg-card); z-index: 2; }
+  .modal-head h3 { font-size: 14px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--neon); }
+  .modal-x { width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text-primary); cursor: pointer; }
+  .modal-body { padding: 20px 22px; }
+  .modal-foot { display: flex; gap: 10px; flex-wrap: wrap; padding: 14px 22px; border-top: 1px solid var(--border); position: sticky; bottom: 0; background: var(--bg-card); }
+  .secao { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--text-secondary); margin: 6px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .linha-btn { display: flex; gap: 8px; flex-wrap: wrap; margin: -4px 0 16px; }
+
+  .toast { position: fixed; bottom: 24px; right: 24px; background: linear-gradient(135deg, var(--success), #16a34a); color: #fff; padding: 14px 22px; border-radius: 12px; font-weight: 600; font-size: 13px; opacity: 0; transform: translateY(30px); transition: all 0.3s; z-index: 4500; max-width: 380px; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.error { background: linear-gradient(135deg, var(--error), #dc2626); }
+  .toast.info { background: linear-gradient(135deg, var(--info), #0284c7); }
+
+  @media (max-width: 700px) {
+    .topbar { padding: 10px 12px; } .wrap { padding: 16px 12px 50px; }
+    .cli { grid-template-columns: 1fr; } .btn { min-height: 44px; }
+    .form-row input, .form-row select, .form-row textarea { font-size: 16px; }
+    .modal-overlay { padding: 0; align-items: stretch; } .modal-box { max-height: 100vh; height: 100%; border-radius: 0; }
+    .modal-foot .btn { flex: 1 1 45%; }
+  }
+</style>
+<!-- ======================= FIM: CSS ======================= -->
+</head>
+<body>
+
+<!-- ======================= INÍCIO: LOGIN DO ADMINISTRADOR ======================= -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">ZAP <span>SHOES</span></div>
+    <div class="login-sub">Administração</div>
+    <input type="password" class="login-input" id="chaveAdmin" placeholder="Chave de administrador" autocomplete="current-password">
+    <button class="btn btn-primary" id="btnEntrar" style="width:100%"><i class="fas fa-lock-open"></i> Entrar</button>
+    <div class="login-erro" id="loginErro"></div>
+  </div>
+</div>
+<!-- ======================= FIM: LOGIN ======================= -->
+
+<div id="app" style="display:none">
+  <div class="topbar">
+    <span class="titulo">ZAP <span>SHOES</span></span><span class="badge">Admin</span>
+    <div class="spacer"></div>
+    <button class="btn btn-secondary btn-sm" id="btnPixPadrao"><i class="fas fa-qrcode"></i> PIX padrão</button>
+    <button class="btn btn-secondary btn-sm" id="btnAtualizar"><i class="fas fa-sync-alt"></i></button>
+    <button class="btn btn-primary btn-sm" id="btnNovo"><i class="fas fa-user-plus"></i> Novo cliente</button>
+    <button class="btn btn-secondary btn-sm" id="btnSair"><i class="fas fa-sign-out-alt"></i></button>
+  </div>
+
+  <div class="wrap">
+    <div class="resumo">
+      <div class="res-card"><div class="l">Clientes</div><div class="v" id="rTotal">0</div></div>
+      <div class="res-card ok"><div class="l">Ativos</div><div class="v" id="rAtivos">0</div></div>
+      <div class="res-card info"><div class="l">Receita mensal (ativos)</div><div class="v" id="rMrr" style="font-size:19px">R$ 0,00</div></div>
+      <div class="res-card warn"><div class="l">Vencem em 7 dias</div><div class="v" id="rVencendo">0</div></div>
+      <div class="res-card bad"><div class="l">Vencidos</div><div class="v" id="rVencidos">0</div></div>
+    </div>
+    <div class="filtros">
+      <input type="text" id="busca" placeholder="Buscar por nome ou e-mail...">
+      <select id="filtro">
+        <option value="todos">Todos</option><option value="ativos">Ativos</option><option value="vencidos">Vencidos</option>
+        <option value="vencendo">Vencem em 7 dias</option><option value="inativos">Inativos</option><option value="semplano">Sem assinatura</option>
+      </select>
+    </div>
+    <div id="lista"><div class="loader"></div></div>
+  </div>
+</div>
+
+<!-- ======================= INÍCIO: MODAL CLIENTE ======================= -->
+<div class="modal-overlay" id="modalCli">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="mTitulo">Cliente</h3><button class="modal-x" onclick="fecharModal('modalCli')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="fId">
+      <div class="secao"><i class="fas fa-user"></i> Usuário</div>
+      <div class="form-grid">
+        <div class="form-row"><label>Nome do cliente</label><input type="text" id="fNome" maxlength="120" placeholder="Nome completo ou da loja"></div>
+        <div class="form-row"><label>E-mail (login)</label><input type="email" id="fEmail" maxlength="160" placeholder="cliente@email.com" autocomplete="off"></div>
+        <div class="form-row"><label id="lSenha">Nova senha (opcional)</label><input type="text" id="fSenha" maxlength="60" placeholder="mínimo 6 caracteres" autocomplete="off"></div>
+        <div class="form-row" id="rowStatus"><label>Situação do acesso</label><select id="fStatus"><option value="active">Ativo</option><option value="inactive">Inativo (bloqueado)</option></select></div>
+      </div>
+      <p class="dica" id="dicaSenha">Deixe a senha em branco para não alterar. Ao trocar a senha ou bloquear, o cliente é desconectado na hora.</p>
+
+      <div class="secao"><i class="fas fa-id-badge"></i> Assinatura</div>
+      <div class="form-grid">
+        <div class="form-row"><label>Plano</label><input type="text" id="fPlano" maxlength="60" list="listaPlanos" placeholder="Ex.: Profissional"><datalist id="listaPlanos"></datalist></div>
+        <div class="form-row"><label>Valor da mensalidade (R$)</label><input type="number" id="fValor" min="0" step="0.01" value="0"></div>
+        <div class="form-row"><label>Próximo vencimento</label><input type="date" id="fVenc"></div>
+      </div>
+      <div class="linha-btn">
+        <button class="btn btn-secondary btn-sm" type="button" id="btnRenovar"><i class="fas fa-rotate"></i> Renovar +1 mês</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="btnHoje"><i class="fas fa-calendar-day"></i> Hoje + 1 mês</button>
+      </div>
+
+      <div class="secao"><i class="fas fa-qrcode"></i> Dados do PIX (para o cliente pagar)</div>
+      <div class="linha-btn"><button class="btn btn-secondary btn-sm" type="button" id="btnUsarPadrao"><i class="fas fa-wand-magic-sparkles"></i> Preencher com o PIX padrão</button></div>
+      <div class="form-grid">
+        <div class="form-row"><label>Tipo de chave</label><select id="fPixTipo"><option value="">Selecione</option><option>CPF</option><option>CNPJ</option><option>E-mail</option><option>Telefone</option><option>Chave aleatória</option></select></div>
+        <div class="form-row"><label>Chave PIX</label><input type="text" id="fPixChave" maxlength="140"></div>
+        <div class="form-row"><label>Nome completo (recebedor)</label><input type="text" id="fPixNome" maxlength="140"></div>
+        <div class="form-row"><label>Banco</label><input type="text" id="fBanco" maxlength="80" placeholder="Ex.: Nubank"></div>
+      </div>
+      <div class="form-row"><label>PIX copia e cola (gera o QR code)</label><textarea id="fPayload" maxlength="1200" placeholder="Cole aqui o código &quot;PIX copia e cola&quot; do seu banco"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" id="btnSalvar"><i class="fas fa-save"></i> Salvar</button>
+      <button class="btn btn-secondary" onclick="fecharModal('modalCli')"><i class="fas fa-times"></i> Cancelar</button>
+    </div>
+  </div>
+</div>
+<!-- ======================= FIM: MODAL CLIENTE ======================= -->
+
+<!-- ======================= INÍCIO: MODAL PIX PADRÃO ======================= -->
+<div class="modal-overlay" id="modalPix">
+  <div class="modal-box">
+    <div class="modal-head"><h3>PIX padrão</h3><button class="modal-x" onclick="fecharModal('modalPix')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <p class="dica" style="margin-top:0">Seus dados de recebimento ficam guardados neste navegador e preenchem sozinhos os novos clientes. Se você mudar de chave, use "Aplicar a todos".</p>
+      <div class="form-grid">
+        <div class="form-row"><label>Tipo de chave</label><select id="pTipo"><option value="">Selecione</option><option>CPF</option><option>CNPJ</option><option>E-mail</option><option>Telefone</option><option>Chave aleatória</option></select></div>
+        <div class="form-row"><label>Chave PIX</label><input type="text" id="pChave" maxlength="140"></div>
+        <div class="form-row"><label>Nome completo (recebedor)</label><input type="text" id="pNome" maxlength="140"></div>
+        <div class="form-row"><label>Banco</label><input type="text" id="pBanco" maxlength="80"></div>
+      </div>
+      <div class="form-row"><label>PIX copia e cola</label><textarea id="pPayload" maxlength="1200"></textarea></div>
+      <p class="dica">Atenção: o "copia e cola" costuma ser o mesmo para todos só se for um PIX sem valor definido. Se o seu código tem valor, ele vale apenas para aquele valor.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" id="btnSalvarPadrao"><i class="fas fa-save"></i> Salvar padrão</button>
+      <button class="btn btn-secondary" id="btnAplicarTodos"><i class="fas fa-users"></i> Aplicar a todos os clientes</button>
+      <button class="btn btn-secondary" onclick="fecharModal('modalPix')">Fechar</button>
+    </div>
+  </div>
+</div>
+<!-- ======================= FIM: MODAL PIX PADRÃO ======================= -->
+
+<div class="toast" id="toast"></div>
+
+<!-- ======================= INÍCIO: JAVASCRIPT ======================= -->
+<script>
+const API = 'https://zapshoesb2b.maxcalcadosmax.workers.dev';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+let chave = sessionStorage.getItem('zapadmin_key') || '', usuarios = [];
+
+// ----- Utilidades -----
+let toastTimer;
+function toast(msg, tipo = 'ok') {
+  const el = $('toast'); el.textContent = msg; el.className = 'toast show' + (tipo === 'error' ? ' error' : tipo === 'info' ? ' info' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.className = 'toast'; }, 4000);
+}
+function abrirModal(id) { $(id).classList.add('open'); }
+function fecharModal(id) { $(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); });
+
+function isoLabel(iso) { const p = String(iso || '').slice(0, 10).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : '—'; }
+function hojeISO(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function diasAte(iso) {
+  const p = String(iso || '').slice(0, 10).split('-').map(Number);
+  if (p.length !== 3 || p.some(isNaN)) return null;
+  const h = new Date(); h.setHours(0, 0, 0, 0);
+  return Math.round((new Date(p[0], p[1] - 1, p[2]) - h) / 86400000);
+}
+function maisUmMes(iso) {   // soma 1 mês mantendo o dia (e respeitando meses mais curtos)
+  const p = String(iso || '').slice(0, 10).split('-').map(Number);
+  let y, m, d;
+  if (p.length === 3 && !p.some(isNaN)) [y, m, d] = p; else { const h = new Date(); y = h.getFullYear(); m = h.getMonth() + 1; d = h.getDate(); }
+  m += 1; if (m > 12) { m = 1; y += 1; }
+  const dim = new Date(y, m, 0).getDate();
+  return hojeISO(new Date(y, m - 1, Math.min(d, dim)));
+}
+
+// ----- API -----
+async function api(path, options = {}) {
+  const headers = { 'X-Admin-Key': chave, ...(options.headers || {}) };
+  if (options.body) headers['Content-Type'] = 'application/json';
+  const r = await fetch(API + path, { ...options, headers });
+  let data = {}; try { data = await r.json(); } catch {}
+  if (r.status === 401) { sair(true); throw new Error(data.message || 'Chave inválida.'); }
+  if (!r.ok) throw new Error(data.message || 'Não foi possível concluir a operação.');
+  return data;
+}
+
+// ----- Login -----
+function erroLogin(m) { const el = $('loginErro'); el.textContent = m; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 6000); }
+async function entrar() {
+  const k = $('chaveAdmin').value.trim(); if (!k) return erroLogin('Informe a chave de administrador.');
+  const btn = $('btnEntrar'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
+  chave = k;
+  try {
+    usuarios = await api('/admin/users');
+    sessionStorage.setItem('zapadmin_key', chave);
+    $('chaveAdmin').value = ''; $('loginScreen').classList.add('hidden'); $('app').style.display = ''; renderLista();
+  } catch (e) { chave = ''; erroLogin(e.message); }
+  finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-lock-open"></i> Entrar'; }
+}
+function sair(silencioso) {
+  chave = ''; sessionStorage.removeItem('zapadmin_key'); usuarios = [];
+  $('app').style.display = 'none'; $('loginScreen').classList.remove('hidden');
+  if (!silencioso) $('chaveAdmin').focus();
+}
+$('btnEntrar').onclick = entrar;
+$('chaveAdmin').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+$('btnSair').onclick = () => sair(false);
+
+// ----- Lista -----
+async function carregar() {
+  try { usuarios = await api('/admin/users'); renderLista(); } catch (e) { toast(e.message, 'error'); }
+}
+$('btnAtualizar').onclick = async () => { await carregar(); toast('Atualizado', 'info'); };
+function situacao(u) {
+  if (u.status === 'inactive') return { cls: 'p-off', txt: 'Bloqueado', k: 'inativo' };
+  const d = diasAte(u.due_date);
+  if (!u.plan && !u.due_date && !Number(u.amount)) return { cls: 'p-off', txt: 'Sem assinatura', k: 'semplano' };
+  if (d === null) return { cls: 'p-off', txt: 'Sem vencimento', k: 'ok' };
+  if (d < 0) return { cls: 'p-bad', txt: `Vencida há ${-d} dia(s)`, k: 'vencido' };
+  if (d === 0) return { cls: 'p-warn', txt: 'Vence hoje', k: 'vencendo' };
+  if (d <= 7) return { cls: 'p-warn', txt: `Vence em ${d} dia(s)`, k: 'vencendo' };
+  return { cls: 'p-ok', txt: 'Em dia', k: 'ok' };
+}
+function renderLista() {
+  const ativos = usuarios.filter(u => u.status !== 'inactive');
+  const st = u => situacao(u).k;
+  $('rTotal').textContent = usuarios.length; $('rAtivos').textContent = ativos.length;
+  $('rMrr').textContent = money(ativos.reduce((t, u) => t + Number(u.amount || 0), 0));
+  $('rVencendo').textContent = ativos.filter(u => st(u) === 'vencendo').length;
+  $('rVencidos').textContent = ativos.filter(u => st(u) === 'vencido').length;
+  const termo = $('busca').value.trim().toLowerCase(), f = $('filtro').value;
+  const rows = usuarios.filter(u => `${u.full_name} ${u.email}`.toLowerCase().includes(termo)).filter(u => {
+    if (f === 'ativos') return u.status !== 'inactive';
+    if (f === 'inativos') return u.status === 'inactive';
+    if (f === 'vencidos') return u.status !== 'inactive' && st(u) === 'vencido';
+    if (f === 'vencendo') return u.status !== 'inactive' && st(u) === 'vencendo';
+    if (f === 'semplano') return st(u) === 'semplano';
+    return true;
+  });
+  $('listaPlanos').innerHTML = [...new Set(usuarios.map(u => u.plan).filter(Boolean).concat(['Básico', 'Profissional', 'Premium']))].map(p => `<option value="${esc(p)}">`).join('');
+  $('lista').innerHTML = rows.length ? rows.map(u => { const s = situacao(u); return `
+    <div class="cli${u.status === 'inactive' ? ' inativo' : ''}" onclick="editar('${esc(u.id)}')">
+      <div><h4>${esc(u.full_name || u.email)}</h4>
+        <div class="meta"><span><i class="fas fa-envelope"></i> ${esc(u.email)}</span>
+          <span>Plano: <strong>${esc(u.plan || '—')}</strong></span>
+          <span>Valor: <strong>${u.amount ? money(u.amount) : '—'}</strong></span>
+          <span>Vencimento: <strong>${esc(isoLabel(u.due_date))}</strong></span></div></div>
+      <span class="pill ${s.cls}">${esc(s.txt)}</span></div>`; }).join('')
+    : '<div class="vazio">Nenhum cliente encontrado.</div>';
+}
+$('busca').addEventListener('input', renderLista);
+$('filtro').addEventListener('change', renderLista);
+
+// ----- PIX padrão (guardado neste navegador) -----
+const PIX_KEY = 'zapadmin_pix_padrao';
+const lerPadrao = () => { try { return JSON.parse(localStorage.getItem(PIX_KEY) || '{}'); } catch { return {}; } };
+$('btnPixPadrao').onclick = () => {
+  const p = lerPadrao();
+  $('pTipo').value = p.tipo || ''; $('pChave').value = p.chave || ''; $('pNome').value = p.nome || ''; $('pBanco').value = p.banco || ''; $('pPayload').value = p.payload || '';
+  abrirModal('modalPix');
+};
+function lerFormPadrao() { return { tipo: $('pTipo').value, chave: $('pChave').value.trim(), nome: $('pNome').value.trim(), banco: $('pBanco').value.trim(), payload: $('pPayload').value.trim() }; }
+$('btnSalvarPadrao').onclick = () => { localStorage.setItem(PIX_KEY, JSON.stringify(lerFormPadrao())); toast('PIX padrão salvo neste navegador.'); fecharModal('modalPix'); };
+$('btnAplicarTodos').onclick = async () => {
+  const p = lerFormPadrao();
+  if (!p.chave) return toast('Preencha ao menos a chave PIX.', 'error');
+  if (!usuarios.length) return toast('Não há clientes.', 'error');
+  if (!confirm(`Aplicar estes dados de PIX a TODOS os ${usuarios.length} clientes? Plano, valor e vencimento de cada um não mudam.`)) return;
+  localStorage.setItem(PIX_KEY, JSON.stringify(p));
+  const btn = $('btnAplicarTodos'); btn.disabled = true;
+  try {
+    for (const u of usuarios) {
+      await api('/admin/subscriptions/' + encodeURIComponent(u.id), { method: 'PUT', body: JSON.stringify({
+        plan: u.plan || '', amount: u.amount || 0, due_date: u.due_date || '',
+        pix_key_type: p.tipo, pix_key: p.chave, pix_name: p.nome, bank: p.banco, pix_payload: p.payload }) });
+    }
+    toast('PIX aplicado a todos os clientes.'); fecharModal('modalPix'); await carregar();
+  } catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
+};
+$('btnUsarPadrao').onclick = () => {
+  const p = lerPadrao();
+  if (!p.chave) return toast('Cadastre antes o "PIX padrão" no topo da página.', 'error');
+  $('fPixTipo').value = p.tipo || ''; $('fPixChave').value = p.chave || ''; $('fPixNome').value = p.nome || ''; $('fBanco').value = p.banco || ''; $('fPayload').value = p.payload || '';
+  toast('PIX padrão preenchido.', 'info');
+};
+
+// ----- Cliente: novo / editar / salvar -----
+function limparForm() { ['fId', 'fNome', 'fEmail', 'fSenha', 'fPlano', 'fVenc', 'fPixChave', 'fPixNome', 'fBanco', 'fPayload'].forEach(i => $(i).value = ''); $('fValor').value = 0; $('fPixTipo').value = ''; $('fStatus').value = 'active'; }
+$('btnNovo').onclick = () => {
+  limparForm(); $('mTitulo').textContent = 'Novo cliente';
+  $('lSenha').textContent = 'Senha provisória *'; $('rowStatus').style.display = 'none';
+  $('dicaSenha').textContent = 'O cliente entra com este e-mail e esta senha e pode trocá-la depois em Configurações → Minha Conta.';
+  const p = lerPadrao(); if (p.chave) { $('fPixTipo').value = p.tipo || ''; $('fPixChave').value = p.chave; $('fPixNome').value = p.nome || ''; $('fBanco').value = p.banco || ''; $('fPayload').value = p.payload || ''; }
+  $('fVenc').value = maisUmMes('');
+  abrirModal('modalCli'); $('fNome').focus();
+};
+function editar(id) {
+  const u = usuarios.find(x => String(x.id) === String(id)); if (!u) return;
+  limparForm(); $('mTitulo').textContent = 'Editar cliente';
+  $('lSenha').textContent = 'Nova senha (opcional)'; $('rowStatus').style.display = '';
+  $('dicaSenha').textContent = 'Deixe a senha em branco para não alterar. Ao trocar a senha ou bloquear, o cliente é desconectado na hora.';
+  $('fId').value = u.id; $('fNome').value = u.full_name || ''; $('fEmail').value = u.email || ''; $('fStatus').value = u.status === 'inactive' ? 'inactive' : 'active';
+  $('fPlano').value = u.plan || ''; $('fValor').value = u.amount || 0; $('fVenc').value = String(u.due_date || '').slice(0, 10);
+  $('fPixTipo').value = u.pix_key_type || ''; $('fPixChave').value = u.pix_key || ''; $('fPixNome').value = u.pix_name || ''; $('fBanco').value = u.bank || ''; $('fPayload').value = u.pix_payload || '';
+  abrirModal('modalCli');
+}
+$('btnRenovar').onclick = () => { $('fVenc').value = maisUmMes($('fVenc').value); toast('Vencimento ajustado. Clique em Salvar.', 'info'); };
+$('btnHoje').onclick = () => { $('fVenc').value = maisUmMes(''); toast('Vencimento ajustado. Clique em Salvar.', 'info'); };
+$('btnSalvar').onclick = async () => {
+  const id = $('fId').value, nome = $('fNome').value.trim(), email = $('fEmail').value.trim().toLowerCase(), senha = $('fSenha').value;
+  if (!nome) return toast('Informe o nome do cliente.', 'error');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('Informe um e-mail válido.', 'error');
+  if (!id && senha.length < 6) return toast('A senha provisória precisa ter pelo menos 6 caracteres.', 'error');
+  if (id && senha && senha.length < 6) return toast('A nova senha precisa ter pelo menos 6 caracteres.', 'error');
+  const sub = { plan: $('fPlano').value.trim(), amount: Number($('fValor').value) || 0, due_date: $('fVenc').value || '',
+    pix_key_type: $('fPixTipo').value, pix_key: $('fPixChave').value.trim(), pix_name: $('fPixNome').value.trim(), bank: $('fBanco').value.trim(), pix_payload: $('fPayload').value.trim() };
+  const btn = $('btnSalvar'); btn.disabled = true;
+  try {
+    let uid = id;
+    if (id) await api('/admin/users/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify({ full_name: nome, email, status: $('fStatus').value, new_password: senha }) });
+    else { const r = await api('/admin/users', { method: 'POST', body: JSON.stringify({ full_name: nome, email, password: senha }) }); uid = r.id; }
+    await api('/admin/subscriptions/' + encodeURIComponent(uid), { method: 'PUT', body: JSON.stringify(sub) });
+    toast(id ? 'Cliente atualizado!' : 'Cliente criado!'); fecharModal('modalCli'); await carregar();
+  } catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
+};
+
+// ----- Início -----
+if (chave) {
+  (async () => { try { usuarios = await api('/admin/users'); $('loginScreen').classList.add('hidden'); $('app').style.display = ''; renderLista(); } catch { sair(true); } })();
+} else $('chaveAdmin').focus();
+</script>
+<!-- ======================= FIM: JAVASCRIPT ======================= -->
+</body>
+</html>
