@@ -621,17 +621,41 @@ async function entrar() {
   if (!k) return erroLogin('Informe a chave de administrador.');
   const btn = $('btnEntrar'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
   try {
-    const r = await fetch(API + '/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: k, totp: t }) });
+    const r = await fetch(API + '/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: k, totp: t })
+    });
     let d = {}; try { d = await r.json(); } catch {}
     if (!r.ok) {
-      if (d.code === 'TOTP_REQUIRED') { $('totpAdmin').style.display = ''; $('totpAdmin').focus(); throw new Error('Digite o código de 6 dígitos do app autenticador.'); }
-      throw new Error(d.message || 'Falha no login.');
+      // TOTP necessário → mostra campo
+      if (d.code === 'TOTP_REQUIRED') {
+        $('totpAdmin').style.display = '';
+        $('totpAdmin').focus();
+        throw new Error('Digite o código de 6 dígitos do app autenticador.');
+      }
+      // TOTP inválido → limpa só o TOTP, mantém a chave
+      if (r.status === 401 && /autenticador/i.test(d.message || '')) {
+        $('totpAdmin').value = '';
+        $('totpAdmin').focus();
+        throw new Error(d.message || 'Código do autenticador inválido.');
+      }
+      // Chave errada
+      throw new Error(d.message || 'Chave de administrador incorreta.');
     }
-    adminToken = d.token; sessionStorage.setItem('zapadmin_token', adminToken);
-    $('chaveAdmin').value = ''; $('totpAdmin').value = '';
+    adminToken = d.token;
+    sessionStorage.setItem('zapadmin_token', adminToken);
+    $('chaveAdmin').value = '';
+    $('totpAdmin').value = '';
+    $('totpAdmin').style.display = 'none';
     await abrirPainel();
-  } catch (e) { adminToken = ''; erroLogin(e.message); }
-  finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-lock-open"></i> Entrar'; }
+  } catch (e) {
+    adminToken = '';
+    erroLogin(e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-lock-open"></i> Entrar';
+  }
 }
 function sair(silencioso) {
   if (adminToken && !silencioso) { fetch(API + '/admin/logout', { method: 'POST', headers: { 'X-Admin-Token': adminToken } }).catch(() => {}); }
