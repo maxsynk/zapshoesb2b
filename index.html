@@ -43,7 +43,7 @@
   /* LOGIN */
   .login-screen {
     position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-    z-index: 9999; padding: 20px;
+    z-index: 9999; padding: 20px; overflow-y: auto;
     background: radial-gradient(circle at 50% 40%, rgba(168,85,247,0.15) 0%, transparent 50%),
                 radial-gradient(circle at 50% 100%, rgba(217,70,239,0.08) 0%, transparent 60%), var(--bg-main);
   }
@@ -52,7 +52,7 @@
     width: 100%; max-width: 420px; background: rgba(0,0,0,0.4);
     border: 2px solid var(--neon); border-radius: 20px; padding: 40px 32px;
     box-shadow: 0 0 60px var(--neon-glow), 0 0 100px rgba(168,85,247,0.3);
-    backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px); margin: auto;
   }
   .login-logo {
     font-size: clamp(22px, 5vw, 30px); font-weight: 900; letter-spacing: 3px; color: var(--neon);
@@ -85,7 +85,12 @@
     margin-top: 14px; display: none;
   }
   .login-erro.show { display: block; animation: fadeIn 0.3s ease-out; }
+  .login-erro.ok { color: var(--success); background: rgba(34,197,94,0.1); border-color: rgba(34,197,94,0.3); }
   .login-info { text-align: center; font-size: 11px; color: var(--text-dim); margin-top: 20px; line-height: 1.6; }
+  .link-btn { background: none; border: none; color: var(--neon); cursor: pointer; font-size: 12px; font-weight: 600; text-decoration: underline; padding: 6px; display: block; margin: 12px auto 0; }
+  .reset-box { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .reset-box.show { display: block; }
+  .reset-msg { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px; text-align: center; }
 
   /* APP */
   .app { display: none; }
@@ -152,6 +157,11 @@
   .pix-qr { display: inline-block; background: #fff; padding: 12px; border-radius: 12px; line-height: 0; }
   .pix-qr img, .pix-qr canvas { max-width: 100%; height: auto; }
   .copia-cola { width: 100%; min-height: 70px; padding: 10px 12px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 11px; resize: vertical; word-break: break-all; }
+
+  /* BANNER DE ASSINATURA */
+  .banner-assin { display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 13px; font-weight: 600; line-height: 1.5; border: 1px solid var(--warning); background: rgba(245,158,11,0.14); color: var(--warning); }
+  .banner-assin.show { display: flex; }
+  .banner-assin.bad { border-color: var(--error); background: rgba(239,68,68,0.12); color: var(--error); }
 
   /* RODAPÉ */
   .rodape { max-width: 1600px; margin: 10px auto 0; padding: 22px 24px 30px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -452,6 +462,20 @@
     <div class="login-input-wrap"><i class="fas fa-lock"></i><input type="password" class="login-input" id="loginSenha" placeholder="Senha" autocomplete="current-password"></div>
     <button class="login-btn" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Entrar</button>
     <div class="login-erro" id="loginErro"></div>
+
+    <!-- Esqueci minha senha -->
+    <button class="link-btn" id="btnEsqueci" type="button">Esqueci minha senha</button>
+    <div class="reset-box" id="resetBox">
+      <p class="reset-msg">Informe seu e-mail para receber um código de 6 dígitos. Se o código não chegar, peça ao suporte pelo WhatsApp.</p>
+      <div class="login-input-wrap"><i class="fas fa-envelope"></i><input type="email" class="login-input" id="rstEmail" placeholder="Seu e-mail" autocomplete="off"></div>
+      <button class="login-btn" id="btnRstEnviar" type="button" style="margin-top:0"><i class="fas fa-paper-plane"></i> Enviar código</button>
+      <div class="login-input-wrap" style="margin-top:16px"><i class="fas fa-key"></i><input type="text" class="login-input" id="rstCodigo" placeholder="Código de 6 dígitos" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+      <div class="login-input-wrap"><i class="fas fa-lock"></i><input type="password" class="login-input" id="rstSenha" placeholder="Nova senha (mínimo 6)" autocomplete="new-password"></div>
+      <button class="login-btn" id="btnRstConfirmar" type="button" style="margin-top:0"><i class="fas fa-check"></i> Redefinir senha</button>
+      <div class="login-erro" id="rstMsg"></div>
+      <button class="link-btn" id="btnRstSuporte" type="button">Falar com o suporte pelo WhatsApp</button>
+    </div>
+
     <div class="login-info">Sua sessão permanece ativa por até 24 horas neste dispositivo.</div>
   </div>
 </div>
@@ -488,6 +512,8 @@
 <!-- ======================= FIM: TOPBAR + HERO + ABAS ======================= -->
 
 <div class="content">
+
+<div class="banner-assin" id="bannerAssin"></div>
 
 <!-- ======================= INÍCIO: ABA VISÃO GERAL ======================= -->
 <div class="aba active" id="aba-dashboard">
@@ -668,13 +694,32 @@
     <!-- ======================= INÍCIO: CARD ASSINATURA (corpo) ======================= -->
     <div class="card-body">
       <div id="assinaturaBox"><div class="empty mini">Carregando...</div></div>
-      <div class="secao-titulo" style="margin-top:20px"><i class="fas fa-layer-group"></i> Contratar ou trocar de plano</div>
+      <div class="secao-titulo" id="tituloPlanos" style="margin-top:20px"><i class="fas fa-layer-group"></i> Contratar ou trocar de plano</div>
       <div id="planosBox"></div>
-      <div class="secao-titulo" style="margin-top:20px"><i class="fas fa-receipt"></i> Meus pedidos de plano</div>
+      <div class="secao-titulo" style="margin-top:20px"><i class="fas fa-receipt"></i> Pedidos de plano</div>
       <div id="pedidosPlano"><div class="empty mini">Nenhum pedido ainda.</div></div>
     </div>
     <!-- ======================= FIM: CARD ASSINATURA (corpo) ======================= -->
   </div>
+
+  <!-- ======================= INÍCIO: CARD EQUIPE ======================= -->
+  <div class="card card-collapsible" data-collapse-id="equipe" id="cardEquipe">
+    <div class="card-header" onclick="toggleCardCollapsible(this)"><h3><i class="fas fa-people-group"></i> Equipe (usuários do plano)</h3><div class="toggle-icon"><i class="fas fa-chevron-down"></i></div></div>
+    <div class="card-body">
+      <div id="equipeBox"><div class="empty mini">Carregando...</div></div>
+      <div id="equipeForm" style="display:none">
+        <div class="secao-titulo" style="margin-top:14px"><i class="fas fa-user-plus"></i> Adicionar usuário</div>
+        <div class="form-grid">
+          <div class="form-row"><label>Nome</label><input type="text" id="eqNome" maxlength="120" placeholder="Nome do usuário"></div>
+          <div class="form-row"><label>E-mail (login)</label><input type="email" id="eqEmail" maxlength="160" placeholder="usuario@email.com" autocomplete="off"></div>
+          <div class="form-row"><label>Senha inicial</label><input type="text" id="eqSenha" maxlength="60" placeholder="mínimo 6 caracteres" autocomplete="off"></div>
+        </div>
+        <p style="font-size:11px;color:var(--text-dim);margin-bottom:14px"><i class="fas fa-info-circle"></i> O usuário adicional enxerga os mesmos clientes e pedidos da sua conta. Só você gerencia plano, marca e equipe.</p>
+        <button class="btn btn-primary" id="btnAddMembro" type="button"><i class="fas fa-user-plus"></i> Adicionar usuário</button>
+      </div>
+    </div>
+  </div>
+  <!-- ======================= FIM: CARD EQUIPE ======================= -->
 
   <div class="card card-collapsible" data-collapse-id="app">
     <div class="card-header" onclick="toggleCardCollapsible(this)"><h3><i class="fas fa-mobile-screen-button"></i> Aplicativo</h3><div class="toggle-icon"><i class="fas fa-chevron-down"></i></div></div>
@@ -730,35 +775,40 @@
         <h5>1. Objeto</h5>
         <p>O PROVEDOR (ZAP SHOES) disponibiliza ao ASSINANTE acesso ao sistema ZAP SHOES B2B, plataforma de gestão de clientes e pedidos para o setor calçadista, mediante assinatura mensal, trimestral, semestral ou anual.</p>
 
-        <h5>2. Planos e Pagamento</h5>
-        <p>2.1. Os planos disponíveis, seus preços e limites de usuários são os exibidos no momento da contratação.</p>
-        <p>2.2. O pagamento é realizado via PIX, com comprovante enviado pelo próprio sistema.</p>
-        <p>2.3. A troca de plano é solicitada pelo ASSINANTE e aprovada manualmente pelo PROVEDOR após conferência do comprovante.</p>
-        <p>2.4. O novo plano entra em vigor na data de aprovação, com ciclo integral.</p>
+        <h5>2. Planos, Pagamento e Vencimento</h5>
+        <p>2.1. Os planos disponíveis, seus preços e o número de usuários de cada plano são os exibidos no momento da contratação.</p>
+        <p>2.2. O pagamento é realizado via PIX, com confirmação automática quando disponível ou por comprovante enviado pelo próprio sistema e conferido pelo PROVEDOR.</p>
+        <p>2.3. A troca de plano é solicitada pelo ASSINANTE e passa a valer após a confirmação do pagamento, com ciclo integral a partir da confirmação.</p>
+        <p>2.4. Após o vencimento, o ASSINANTE tem um prazo de tolerância, informado no sistema. Encerrada a tolerância, o sistema passa ao modo somente leitura: o ASSINANTE continua podendo consultar e exportar seus dados, mas não pode cadastrar nem editar até regularizar o pagamento.</p>
+        <p>2.5. O atraso no pagamento, por si só, não causa a exclusão dos dados do ASSINANTE.</p>
 
-        <h5>3. Do Sigilo dos Dados Operacionais (cláusula-chave)</h5>
-        <p>3.1. O PROVEDOR <strong>não acessa, coleta, armazena em local distinto ou utiliza</strong>, para qualquer fim, os dados operacionais inseridos pelo ASSINANTE, incluindo, mas não se limitando a: cadastro de clientes, pedidos, produtos, valores, custos, margens, anotações e histórico de vendas.</p>
-        <p>3.2. O PROVEDOR atua exclusivamente como <strong>operador</strong> de dados (LGPD art. 5º, VII), sendo o ASSINANTE o <strong>controlador</strong> (art. 5º, VI).</p>
-        <p>3.3. O acesso do PROVEDOR limita-se a metadados de conta (nome da organização, plano, status de pagamento, datas de acesso e contagens agregadas), estritamente necessários à prestação do serviço e à cobrança.</p>
-        <p>3.4. O PROVEDOR mantém <strong>log de auditoria</strong> de todas as ações administrativas, disponível ao ASSINANTE mediante solicitação.</p>
-        <p>3.5. O descumprimento desta cláusula sujeita o PROVEDOR a multa de <strong>R$ 50.000,00 por evento</strong>, sem prejuízo das perdas e danos.</p>
+        <h5>3. Usuários da conta</h5>
+        <p>3.1. Cada plano inclui o número de usuários indicado. O ASSINANTE é o responsável pela conta, pelos usuários que cadastrar e pela guarda das senhas.</p>
+        <p>3.2. Usuários adicionais acessam os mesmos dados da conta do ASSINANTE. Em caso de troca para um plano com menos usuários, os excedentes são desativados.</p>
 
-        <h5>4. DPA (Data Processing Agreement)</h5>
-        <p>4.1. O ASSINANTE é o controlador dos dados pessoais inseridos no sistema.</p>
-        <p>4.2. O PROVEDOR trata os dados apenas para operação técnica da plataforma (autenticação, armazenamento, backup), nunca para análise comercial.</p>
-        <p>4.3. O PROVEDOR não compartilha dados com terceiros, exceto gateways de pagamento quando contratados.</p>
+        <h5>4. Dados e Privacidade (LGPD)</h5>
+        <p>4.1. Os dados inseridos no sistema (clientes, pedidos, produtos, valores, custos e anotações) pertencem ao ASSINANTE, que é o <strong>controlador</strong> desses dados. O PROVEDOR atua como <strong>operador</strong> (LGPD art. 5º, VI e VII).</p>
+        <p>4.2. O PROVEDOR trata os dados somente para operar o sistema: autenticação, armazenamento, cópias de segurança, suporte, prevenção a fraudes e cumprimento de obrigações legais. O PROVEDOR não vende os dados nem os usa para fins comerciais próprios.</p>
+        <p>4.3. O PROVEDOR realiza cópias de segurança técnicas do banco de dados, que podem conter todos os dados da plataforma. O acesso a essas cópias e aos dados do ASSINANTE ocorre apenas quando necessário para suporte solicitado pelo ASSINANTE, manutenção, segurança ou cumprimento de ordem legal.</p>
+        <p>4.4. Os dados são armazenados em infraestrutura de terceiros (como Cloudflare) e, quando contratados, serviços de pagamento e de envio de e-mail, que recebem apenas o necessário para sua função.</p>
+        <p>4.5. As ações administrativas do PROVEDOR no painel são registradas em log de acesso.</p>
 
         <h5>5. Direitos do ASSINANTE (LGPD)</h5>
-        <p>5.1. Exportar todos os seus dados a qualquer momento (portabilidade — art. 18).</p>
-        <p>5.2. Excluir sua conta e todos os dados associados (art. 18, VI).</p>
-        <p>5.3. Solicitar cópia do log de auditoria do PROVEDOR.</p>
+        <p>5.1. Exportar seus dados a qualquer momento (portabilidade — art. 18), pela opção "Meus dados / Backup".</p>
+        <p>5.2. Solicitar a correção ou a exclusão da sua conta e dos dados associados (art. 18, VI).</p>
+        <p>5.3. Obter informações sobre o tratamento dos seus dados, pelo suporte.</p>
 
         <h5>6. Cancelamento</h5>
         <p>6.1. O ASSINANTE pode cancelar a qualquer momento, sem multa.</p>
         <p>6.2. Após o cancelamento, os dados ficam disponíveis para exportação por 30 dias, sendo excluídos após esse prazo.</p>
 
-        <h5>7. Foro</h5>
-        <p>Fica eleito o foro da comarca de [NOVA SERRANA - MG], com renúncia a qualquer outro.</p>
+        <h5>7. Disponibilidade e responsabilidade</h5>
+        <p>7.1. O serviço é prestado no estado em que se encontra, com esforço razoável de disponibilidade, podendo haver interrupções para manutenção ou por falhas de terceiros.</p>
+        <p>7.2. Recomenda-se ao ASSINANTE exportar periodicamente uma cópia dos seus dados.</p>
+        <p>7.3. Na extensão permitida em lei, a responsabilidade do PROVEDOR fica limitada ao valor pago pelo ASSINANTE nos 12 meses anteriores ao evento.</p>
+
+        <h5>8. Foro</h5>
+        <p>Fica eleito o foro da comarca de Nova Serrana - MG, com renúncia a qualquer outro.</p>
       </div>
     </div>
   </div>
@@ -838,7 +888,7 @@
       <div class="tour-step" data-step="3">
         <span class="tour-badge">Passo 3 de 3 · Marca, Assinatura e Backup</span>
         <h4>Personalize sua marca e proteja seus dados</h4>
-        <p>Em <strong>Configurações</strong>, adicione sua logo e nome de vendas, acompanhe o vencimento/PIX do seu plano, leia os Termos LGPD e exporte seu backup JSON sempre que quiser.</p>
+        <p>Em <strong>Configurações</strong>, adicione sua logo e nome de vendas, acompanhe o vencimento/PIX do seu plano, adicione usuários da equipe, leia os Termos e exporte seu backup JSON sempre que quiser.</p>
       </div>
     </div>
     <div class="modal-foot">
@@ -889,9 +939,12 @@
           <textarea class="copia-cola" id="planoPayload" readonly></textarea>
           <button class="btn btn-primary btn-sm" style="margin-top:8px" type="button" id="btnCopiarPlano"><i class="fas fa-copy"></i> Copiar código PIX</button></div>
       </div>
-      <div class="secao-titulo"><i class="fas fa-paperclip"></i> Comprovante de pagamento</div>
-      <div id="planoAviso" class="empty mini" style="display:none"></div>
-      <div class="form-row"><input type="file" id="planoArquivo" accept="image/*,application/pdf"></div>
+      <div id="planoAvisoGw" class="empty mini" style="display:none">Pagamento automático: assim que o PIX for confirmado, seu plano é liberado em poucos minutos. Não precisa enviar comprovante. Use o botão "Atualizar" para ver a liberação.</div>
+      <div id="boxComprovante">
+        <div class="secao-titulo"><i class="fas fa-paperclip"></i> Comprovante de pagamento</div>
+        <div id="planoAviso" class="empty mini" style="display:none"></div>
+        <div class="form-row"><input type="file" id="planoArquivo" accept="image/*,application/pdf"></div>
+      </div>
     </div>
     <div class="modal-foot">
       <button class="btn btn-primary" id="btnEnviarComp" type="button"><i class="fas fa-paper-plane"></i> Enviar comprovante</button>
@@ -908,12 +961,11 @@
 <!-- ======================= INÍCIO: BLOCO JAVASCRIPT ======================= -->
 <script>
 // ----- INÍCIO: JS 1 — CONSTANTES E ESTADO -----
-const APP_VERSION = "6.2";
+const APP_VERSION = "7.0";
 const API = 'https://zapshoesb2b.maxcalcadosmax.workers.dev';
-const SUPORTE_WHATSAPP = '5537999999999';
-const PACK = '@@ZAP2@@';
+const SUPORTE_WHATSAPP = '5537999999999'; // TROQUE pelo seu WhatsApp de suporte (55 + DDD + número)
 let token = '', currentUser = null, clients = [], orders = [], sessionExpiry = 0, sessionTimer = null, statusTimer = null;
-let draftItems = [], editingItem = -1, pdfCtx = null;
+let draftItems = [], editingItem = -1, pdfCtx = null, meState = null;
 const $ = id => document.getElementById(id);
 const num = v => Number(v) || 0;
 const r2 = v => Math.round(num(v) * 100) / 100;
@@ -976,13 +1028,13 @@ document.querySelectorAll('.tema-btn').forEach(b => b.addEventListener('click', 
 }));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (getTema() === 'auto') aplicarTema(); });
 
-function abrirSuporte() {
-  const msg = encodeURIComponent(`Olá! Preciso de suporte no ZAP SHOES CRM (${currentUser?.email || ''}).`);
+function abrirSuporte(msgExtra) {
+  const msg = encodeURIComponent(msgExtra || `Olá! Preciso de suporte no ZAP SHOES CRM (${currentUser?.email || ''}).`);
   window.open(`https://wa.me/${SUPORTE_WHATSAPP}?text=${msg}`, '_blank', 'noopener');
 }
 $('btnSalvarWhatsapp').onclick = () => { localStorage.setItem('zap_whatsapp_app', $('cfgWhatsappApp').value); toast('WhatsApp salvo'); };
 $('cfgWhatsappApp').value = localStorage.getItem('zap_whatsapp_app') || 'desktop';
-$('btnFalarSuporte').onclick = abrirSuporte;
+$('btnFalarSuporte').onclick = () => abrirSuporte();
 $('drawerSuporte').onclick = () => { fecharSidebar(); abrirSuporte(); };
 // ----- FIM: JS 2 -----
 
@@ -1070,7 +1122,10 @@ $('btnMarcaSalvar').onclick = async () => {
   renderBrand();
   const btn = $('btnMarcaSalvar'); btn.disabled = true;
   try { await api('/me/brand', { method: 'PUT', body: JSON.stringify(brand) }); toast('Marca salva!'); }
-  catch (e) { toast('Marca salva neste aparelho. Para sincronizar entre aparelhos, atualize o Worker.', 'info'); }
+  catch (e) {
+    if (e.code === 'SUBSCRIPTION_EXPIRED' || /responsável/i.test(e.message)) toast(e.message, 'error');
+    else toast('Marca salva neste aparelho. Não foi possível sincronizar agora.', 'info');
+  }
   finally { btn.disabled = false; }
 };
 // ----- FIM: JS 2B -----
@@ -1080,7 +1135,7 @@ function saveLocalSession(data) {
   token = data.token; currentUser = data.user; sessionExpiry = Number(data.expiresAt) * 1000;
   localStorage.setItem('zapShoesSession', JSON.stringify({ token, expiresAt: sessionExpiry, user: currentUser }));
 }
-function clearLocalSession() { token = ''; currentUser = null; sessionExpiry = 0; localStorage.removeItem('zapShoesSession'); }
+function clearLocalSession() { token = ''; currentUser = null; sessionExpiry = 0; meState = null; localStorage.removeItem('zapShoesSession'); }
 
 async function api(path, options = {}) {
   const headers = { ...(options.headers || {}) };
@@ -1090,7 +1145,13 @@ async function api(path, options = {}) {
   let data = {};
   try { data = await response.json(); } catch {}
   if (response.status === 401 && token) { clearLocalSession(); showLogin(); throw new Error(data.message || 'Sua sessão expirou. Entre novamente.'); }
-  if (!response.ok) throw new Error(data.message || 'Não foi possível concluir a operação.');
+  if (response.status === 402) {
+    const err = new Error(data.message || 'Assinatura vencida. Renove para voltar a cadastrar.');
+    err.code = 'SUBSCRIPTION_EXPIRED';
+    if (path !== '/me') loadMe();
+    throw err;
+  }
+  if (!response.ok) { const err = new Error(data.message || 'Não foi possível concluir a operação.'); err.code = data.code; throw err; }
   return data;
 }
 function showLogin() {
@@ -1125,10 +1186,40 @@ $('loginBtn').onclick = login;
 $('loginEmail').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginSenha').focus(); });
 $('loginSenha').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 
+// ----- Esqueci minha senha -----
+function msgReset(texto, ok) {
+  const el = $('rstMsg'); el.textContent = texto; el.classList.add('show'); el.classList.toggle('ok', !!ok);
+}
+async function postPublico(path, body) {
+  const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  let d = {}; try { d = await r.json(); } catch {}
+  if (!r.ok) throw new Error(d.message || 'Não foi possível concluir.');
+  return d;
+}
+$('btnEsqueci').onclick = () => { $('resetBox').classList.toggle('show'); if (!$('rstEmail').value) $('rstEmail').value = $('loginEmail').value.trim(); };
+$('btnRstEnviar').onclick = async () => {
+  const email = $('rstEmail').value.trim(); if (!email) return msgReset('Informe seu e-mail.', false);
+  const b = $('btnRstEnviar'); b.disabled = true;
+  try { const d = await postPublico('/forgot', { email }); msgReset(d.message, true); }
+  catch (e) { msgReset(e.message, false); } finally { b.disabled = false; }
+};
+$('btnRstConfirmar').onclick = async () => {
+  const email = $('rstEmail').value.trim(), code = $('rstCodigo').value.trim(), nova = $('rstSenha').value;
+  if (!email || !code || !nova) return msgReset('Preencha e-mail, código e nova senha.', false);
+  if (nova.length < 6) return msgReset('A nova senha precisa ter pelo menos 6 caracteres.', false);
+  const b = $('btnRstConfirmar'); b.disabled = true;
+  try {
+    const d = await postPublico('/reset-password', { email, code, new_password: nova });
+    msgReset(d.message, true); $('loginEmail').value = email; $('rstCodigo').value = ''; $('rstSenha').value = '';
+    setTimeout(() => { $('resetBox').classList.remove('show'); $('loginSenha').focus(); }, 1800);
+  } catch (e) { msgReset(e.message, false); } finally { b.disabled = false; }
+};
+$('btnRstSuporte').onclick = () => abrirSuporte(`Olá! Preciso redefinir a senha do ZAP SHOES CRM. Meu e-mail: ${$('rstEmail').value.trim() || $('loginEmail').value.trim()}`);
+
 async function logout() {
   if (!confirm('Deseja sair do sistema?')) return;
   try { if (token) await fetch(API + '/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }); } catch {}
-  clearLocalSession(); clients = []; orders = []; brand = { name: '', sub: '', logo: '' }; renderBrand(); fecharModalPedido(); fecharModalPdf(); showLogin(); $('loginEmail').focus();
+  clearLocalSession(); clients = []; orders = []; brand = { name: '', sub: '', logo: '' }; renderBrand(); renderBannerAssin(); fecharModalPedido(); fecharModalPdf(); showLogin(); $('loginEmail').focus();
 }
 $('btnSair').onclick = logout;
 $('drawerSair').onclick = () => { fecharSidebar(); logout(); };
@@ -1151,7 +1242,7 @@ function iniciarApp() {
   clearInterval(sessionTimer); clearInterval(statusTimer);
   sessionTimer = setInterval(updateSessionClock, 30000);
   statusTimer = setInterval(verificarStatus, 30000);
-  irParaAba('dashboard'); resetOrderForm(); loadBrand(); loadAll(); loadAssinatura(); loadNotificacoesCli(); atualizarCardInstalar();
+  irParaAba('dashboard'); resetOrderForm(); loadBrand(); loadAll(); loadMe(); loadAssinatura(); loadNotificacoesCli(); atualizarCardInstalar();
 }
 async function restoreSession() {
   try {
@@ -1163,6 +1254,81 @@ async function restoreSession() {
   } catch { clearLocalSession(); return false; }
 }
 // ----- FIM: JS 3 -----
+
+// ----- INÍCIO: JS 3A — ESTADO DA ASSINATURA (banner) E EQUIPE -----
+async function loadMe() {
+  try { meState = await api('/me'); } catch { return; }
+  renderBannerAssin(); aplicarPermissoes(); loadEquipe();
+  if (assinatura) renderAssinatura();
+}
+function renderBannerAssin() {
+  const b = $('bannerAssin'), a = meState?.access;
+  if (!a) { b.className = 'banner-assin'; b.innerHTML = ''; return; }
+  const dt = a.due_date ? isoLabel(a.due_date) : '';
+  let txt = '', cls = '';
+  if (a.state === 'expired') {
+    cls = 'bad';
+    txt = `Assinatura vencida em ${dt}. O sistema está em modo somente leitura: você ainda consulta e exporta seus dados, mas não cadastra nem edita até renovar.`;
+  } else if (a.state === 'grace') {
+    txt = `Assinatura vencida em ${dt}. Você tem ${a.grace_left} dia(s) de tolerância antes de o sistema ficar somente leitura.`;
+  } else if (a.days_left !== null && a.days_left <= 5) {
+    txt = a.days_left === 0 ? 'Sua assinatura vence hoje.' : `Sua assinatura vence em ${a.days_left} dia(s) (${dt}).`;
+  }
+  const dono = meState.is_owner !== false;
+  b.className = 'banner-assin' + (txt ? ' show' : '') + (cls ? ' ' + cls : '');
+  b.innerHTML = txt ? `<span><i class="fas fa-triangle-exclamation"></i> ${esc(txt)}</span>` +
+    (dono ? '<button class="btn btn-primary btn-sm" type="button" onclick="irRenovar()"><i class="fas fa-rotate"></i> Renovar agora</button>' : '<span>Fale com o responsável pela conta.</span>') : '';
+}
+function irRenovar() {
+  irParaAba('config');
+  const c = abrirCard('assinatura');
+  requestAnimationFrame(() => c && c.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+}
+function aplicarPermissoes() {
+  const dono = meState?.is_owner !== false;
+  $('cardEquipe').style.display = dono ? '' : 'none';
+  $('planosBox').style.display = dono ? '' : 'none';
+  $('tituloPlanos').style.display = dono ? '' : 'none';
+}
+async function loadEquipe() {
+  if (meState?.is_owner === false) return;
+  try { renderEquipe(await api('/me/team')); }
+  catch (e) { $('equipeBox').innerHTML = '<div class="empty mini">Não foi possível carregar a equipe.</div>'; }
+}
+function renderEquipe(t) {
+  const membros = t.members || [];
+  $('equipeBox').innerHTML = `
+    <div class="det-grid"><div class="d"><div class="k">Usuários em uso</div><div class="v">${t.used} de ${t.seats}</div></div></div>
+    <div class="item-box" style="grid-template-columns:1fr"><div><h5><i class="fas fa-user-shield"></i> ${esc(currentUser?.name || 'Você')} <span class="tag-int" style="margin-left:6px">Responsável</span></h5><div class="meta"><span>${esc(currentUser?.email || '')}</span></div></div></div>
+    ${membros.map(m => `
+      <div class="item-box"><div><h5>${esc(m.full_name || m.email)}${m.status !== 'active' ? ' <span class="tag-int">Inativo</span>' : ''}</h5><div class="meta"><span>${esc(m.email)}</span></div></div>
+        <div class="acoes">
+          <button class="btn btn-secondary btn-sm" type="button" onclick="senhaMembro('${esc(m.id)}')" title="Trocar senha"><i class="fas fa-key"></i></button>
+          <button class="btn btn-danger btn-sm" type="button" onclick="removerMembro('${esc(m.id)}')" title="Remover"><i class="fas fa-trash"></i></button>
+        </div></div>`).join('')}
+    ${t.can_add ? '' : `<p style="font-size:12px;color:var(--text-dim);margin-top:8px"><i class="fas fa-info-circle"></i> ${t.seats > 1 ? 'Todos os usuários do seu plano já estão em uso.' : 'Seu plano inclui 1 usuário. Para adicionar mais, troque para um plano de 2 usuários.'}</p>`}`;
+  $('equipeForm').style.display = t.can_add ? '' : 'none';
+}
+$('btnAddMembro').onclick = async () => {
+  const full_name = $('eqNome').value.trim(), email = $('eqEmail').value.trim(), password = $('eqSenha').value;
+  if (!full_name || !email || password.length < 6) return toast('Informe nome, e-mail e senha (mínimo 6 caracteres).', 'error');
+  const btn = $('btnAddMembro'); btn.disabled = true;
+  try {
+    await api('/me/team', { method: 'POST', body: JSON.stringify({ full_name, email, password }) });
+    toast('Usuário adicionado!'); $('eqNome').value = ''; $('eqEmail').value = ''; $('eqSenha').value = '';
+    await loadMe();
+  } catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
+};
+async function removerMembro(id) {
+  if (!confirm('Remover este usuário? Ele perderá o acesso imediatamente (os dados da conta continuam com você).')) return;
+  try { await api('/me/team/' + encodeURIComponent(id), { method: 'DELETE' }); toast('Usuário removido.'); await loadMe(); } catch (e) { toast(e.message, 'error'); }
+}
+async function senhaMembro(id) {
+  const s = prompt('Nova senha para este usuário (mínimo 6 caracteres):'); if (s === null) return;
+  if (s.length < 6) return toast('A senha precisa ter pelo menos 6 caracteres.', 'error');
+  try { await api('/me/team/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify({ new_password: s }) }); toast('Senha alterada.'); } catch (e) { toast(e.message, 'error'); }
+}
+// ----- FIM: JS 3A -----
 
 // ----- INÍCIO: JS 3D — NOTIFICAÇÕES DO CLIENTE E ONBOARDING (3 PASSOS) -----
 async function loadNotificacoesCli() {
@@ -1233,22 +1399,17 @@ document.addEventListener('keydown', e => {
   else if ($('modalPedido').classList.contains('open')) fecharModalPedido();
   else fecharSidebar();
 });
-$('btnRefresh').onclick = async () => { toast('Atualizando...', 'info'); await verificarStatus(); await loadAll(); await loadNotificacoesCli(); toast('Atualizado'); };
+$('btnRefresh').onclick = async () => { toast('Atualizando...', 'info'); await verificarStatus(); await loadAll(); await loadMe(); await loadAssinatura(); await loadNotificacoesCli(); toast('Atualizado'); };
 // ----- FIM: JS 4 -----
 
-// ----- INÍCIO: JS 5 — PEDIDO: EMPACOTAR / DESEMPACOTAR PRODUTOS -----
-function unpackOrder(o) {
-  const pm = String(o.product_model || '');
-  if (pm.startsWith(PACK)) {
-    try {
-      const d = JSON.parse(pm.slice(PACK.length));
-      return { items: Array.isArray(d.items) ? d.items : [], carrier: d.carrier || '', pay: d.pay || {} };
-    } catch {}
-  }
-  return { items: [{ manufacturer: '', model: pm, color: o.color || '', grade: o.grade || '', packaging: o.packaging || '',
-    qty: num(o.quantity), price: num(o.unit_price), cost: num(o.purchase_price) }], carrier: '', pay: {} };
+// ----- INÍCIO: JS 5 — PEDIDO: ITENS VINDOS DA API (tabela order_items) -----
+function enrichOrder(o) {
+  const items = (Array.isArray(o.items) ? o.items : []).map(i => ({
+    manufacturer: i.manufacturer || '', model: i.model || '', color: i.color || '', grade: i.grade || '', packaging: i.packaging || '',
+    qty: num(i.qty), price: num(i.price), cost: num(i.cost), received: !!Number(i.received)
+  }));
+  return { ...o, _items: items, _carrier: o.carrier || '', _pay: { paid: num(o.paid), due: o.pay_due || '' } };
 }
-function enrichOrder(o) { const u = unpackOrder(o); return { ...o, _items: u.items, _carrier: u.carrier, _pay: u.pay || {} }; }
 function orderTotals(items) {
   let pairs = 0, sub = 0, cost = 0;
   (items || []).forEach(i => { pairs += num(i.qty); sub += num(i.qty) * num(i.price); cost += num(i.qty) * num(i.cost); });
@@ -1429,16 +1590,12 @@ function renderDraftItems() {
   $('resumoItens').innerHTML = `<span><strong>${draftItems.length}</strong> produto(s)</span><span><strong>${t.pairs}</strong> pares</span><span>Subtotal: <strong>${money(t.sub)}</strong></span>`;
 }
 
+// Corpo enviado à API: itens vão como lista (a API grava na tabela order_items)
 function buildOrderPayload(d) {
-  const t = orderTotals(d.items), f = d.items[0] || {};
   return {
-    client_id: d.client_id,
-    product_model: PACK + JSON.stringify({ v: 2, carrier: d.carrier || '', items: d.items, pay: d.pay || {} }),
-    color: f.color || '', unit_price: t.pairs ? r2(t.sub / t.pairs) : 0,
-    packaging: f.packaging || '', grade: f.grade || '',
-    pairs_per_grade: t.pairs, quantity: t.pairs,
-    discount: num(d.discount), freight: num(d.freight), total: num(d.total),
-    purchase_price: t.pairs ? r2(t.cost / t.pairs) : 0, status: d.status
+    client_id: d.client_id, carrier: d.carrier || '', items: d.items,
+    paid: num(d.pay && d.pay.paid), pay_due: (d.pay && d.pay.due) || '',
+    discount: num(d.discount), freight: num(d.freight), total: num(d.total), status: d.status
   };
 }
 function orderPayload() {
@@ -1911,8 +2068,8 @@ function renderAssinatura() {
   }
   const dias = diasAte(a.due_date);
   let badge = '';
-  let usoTxt = '1/1 usuário ativo';
-  if (/2\s*usuário/i.test(String(a.plan || ''))) usoTxt = '1/2 usuários ativos';
+  const ac = meState?.access;
+  let usoTxt = ac ? `${ac.used}/${ac.seats} usuário(s) ativo(s)` : (/2\s*usuário/i.test(String(a.plan || '')) ? '1/2 usuários ativos' : '1/1 usuário ativo');
   if (dias !== null) {
     if (dias < 0) {
       badge = `<span class="status-ped status-cancelled">Vencida há ${-dias} dia(s)</span>`;
@@ -2002,21 +2159,26 @@ function renderPlanos() {
 }
 async function contratar() {
   if (!escolha) return;
-  if (!assinatura?.pix_key) return toast('O PIX para pagamento ainda não foi configurado. Fale com o suporte.', 'error');
+  if (!assinatura?.pix_key && !assinatura?.gateway_enabled) return toast('O PIX para pagamento ainda não foi configurado. Fale com o suporte.', 'error');
   const btn = $('btnContratar'); btn.disabled = true;
   try { abrirPagamento(await api('/me/plan-request', { method: 'POST', body: JSON.stringify({ cycle: escolha.c, seats: escolha.s }) })); await loadPedidosPlano(); }
   catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
 }
 
 function abrirPagamento(r) {
+  const gw = !!r.gateway_payload;
+  if (!gw && !assinatura?.pix_key) return toast('O PIX para pagamento ainda não foi configurado. Fale com o suporte.', 'error');
   reqAtual = r;
   $('planoTitulo').textContent = r.kind === 'renewal' ? 'Renovação da assinatura' : 'Troca de plano';
   $('planoNomeTxt').textContent = r.plan_name; $('planoValorTxt').textContent = money(r.amount);
-  const payload = gerarPix(assinatura || {}, r.amount);
+  const payload = gw ? r.gateway_payload : gerarPix(assinatura || {}, r.amount);
   $('planoPayload').value = payload;
   const el = $('qrPlano'); el.innerHTML = '';
   if (window.QRCode) new QRCode(el, { text: payload, width: 176, height: 176, correctLevel: QRCode.CorrectLevel.M });
   $('btnCopiarPlano').onclick = () => copiarTexto(payload, 'Código PIX copiado!');
+  $('planoAvisoGw').style.display = gw ? '' : 'none';
+  $('boxComprovante').style.display = gw ? 'none' : '';
+  $('btnEnviarComp').style.display = gw ? 'none' : '';
   const av = $('planoAviso'), enviado = r.status === 'proof_sent';
   av.style.display = (enviado || r.decision_note) ? '' : 'none';
   av.textContent = enviado ? 'Comprovante enviado. Aguarde a confirmação do administrador.' : (r.decision_note ? 'Recusado: ' + r.decision_note + '. Envie um novo comprovante.' : '');
@@ -2058,7 +2220,7 @@ async function loadPedidosPlano() {
   box.innerHTML = pedidosPlano.length ? pedidosPlano.map(r => { const s = STATUS_REQ[r.status] || ['status-pending', r.status];
     return `<div class="item-box" style="grid-template-columns:1fr auto"><div><h5>${esc(r.plan_name)} · ${money(r.amount)}</h5>
       <div class="meta"><span>${esc(dateLabel(r.created_at))}</span><span class="status-ped ${s[0]}">${esc(s[1])}</span>${r.decision_note ? `<span>Motivo: ${esc(r.decision_note)}</span>` : ''}</div></div>
-      ${(r.status === 'awaiting_payment' || r.status === 'rejected') ? `<div class="acoes"><button class="btn btn-primary btn-sm" onclick="reabrirPedido('${esc(r.id)}')"><i class="fas fa-qrcode"></i> Pagar / enviar comprovante</button></div>` : ''}</div>`; }).join('')
+      ${(r.status === 'awaiting_payment' || r.status === 'rejected') && meState?.is_owner !== false ? `<div class="acoes"><button class="btn btn-primary btn-sm" onclick="reabrirPedido('${esc(r.id)}')"><i class="fas fa-qrcode"></i> ${r.gateway_payload ? 'Pagar' : 'Pagar / enviar comprovante'}</button></div>` : ''}</div>`; }).join('')
     : '<div class="empty mini">Nenhum pedido ainda.</div>';
 }
 function reabrirPedido(id) { const r = pedidosPlano.find(x => x.id === id); if (r) abrirPagamento(r); }

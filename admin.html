@@ -164,6 +164,9 @@
   .notif-item .dt { font-size: 10px; color: var(--text-dim); margin-top: 6px; }
   .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px; }
   .toggle-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--neon); cursor: pointer; }
+  .reset-result { display: none; border: 1px dashed var(--neon); border-radius: 12px; padding: 14px; margin: 0 0 16px; }
+  .reset-result.show { display: block; }
+  .reset-result .codigo { font-size: 26px; font-weight: 900; letter-spacing: 6px; color: var(--neon); margin: 6px 0 10px; }
 
   body.tema-claro { --bg-input:#fff; --bg-main:#f5f5f7; --bg-deep:#e8e8ec; --bg-sidebar:#fff; --bg-card:#fff; --border:#d8d8e0; --text-primary:#1a1726; --text-secondary:#5a5568; --text-dim:#8a8598; --neon:#7c3aed; --neon-alt:#c026d3; --neon-glow:rgba(124,58,237,.25); --neon-glow-strong:rgba(124,58,237,.5); --success:#16a34a; --warning:#d97706; --error:#dc2626; --info:#0284c7; background:linear-gradient(180deg,#f5f5f7,#e8e8ec); }
   body.tema-brancopreto { --bg-input:#f4f4f4; --bg-main:#fff; --bg-deep:#f2f2f2; --bg-sidebar:#fff; --bg-card:#fff; --border:#c8c8c8; --text-primary:#000; --text-secondary:#2a2a2a; --text-dim:#666; --neon:#000; --neon-alt:#333; --on-neon:#fff; --neon-glow:rgba(0,0,0,.15); --neon-glow-strong:rgba(0,0,0,.35); --success:#16a34a; --warning:#d97706; --error:#dc2626; --info:#0284c7; background:#fff; }
@@ -192,6 +195,7 @@
     <div class="login-logo">ZAP <span>SHOES</span></div>
     <div class="login-sub">Administração</div>
     <input type="password" class="login-input" id="chaveAdmin" placeholder="Chave de administrador" autocomplete="current-password">
+    <input type="text" class="login-input" id="totpAdmin" placeholder="Código do autenticador (6 dígitos)" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="display:none">
     <button class="btn btn-primary" id="btnEntrar" style="width:100%"><i class="fas fa-lock-open"></i> Entrar</button>
     <div class="login-erro" id="loginErro"></div>
   </div>
@@ -231,13 +235,21 @@
       <span>Pagamentos / Avisos</span>
       <span class="drawer-badge" id="badgePend" style="display:none">0</span>
     </button>
-    <button class="drawer-item" id="menuAparencia">
-      <span class="icon"><i class="fas fa-palette"></i></span>
-      <span>Temas / Aparência</span>
+    <button class="drawer-item" id="menuCobrancas">
+      <span class="icon"><i class="fab fa-whatsapp"></i></span>
+      <span>Cobranças (WhatsApp)</span>
+    </button>
+    <button class="drawer-item" id="menuRegras">
+      <span class="icon"><i class="fas fa-sliders"></i></span>
+      <span>Regras de Cobrança</span>
     </button>
     <button class="drawer-item" id="menuPixPadrao">
       <span class="icon"><i class="fas fa-qrcode"></i></span>
       <span>PIX Padrão</span>
+    </button>
+    <button class="drawer-item" id="menuAparencia">
+      <span class="icon"><i class="fas fa-palette"></i></span>
+      <span>Temas / Aparência</span>
     </button>
     <div class="drawer-divider"></div>
     <button class="drawer-item" id="menuManutencao">
@@ -317,19 +329,31 @@
         <div class="form-row"><label>Nome do cliente</label><input type="text" id="fNome" maxlength="120" placeholder="Nome completo ou da loja"></div>
         <div class="form-row"><label>E-mail (login)</label><input type="email" id="fEmail" maxlength="160" placeholder="cliente@email.com" autocomplete="off"></div>
         <div class="form-row"><label id="lSenha">Nova senha (opcional)</label><input type="text" id="fSenha" maxlength="60" placeholder="mínimo 6 caracteres" autocomplete="off"></div>
-        <!-- ======================= INÍCIO: CAMPO WHATSAPP ======================= -->
         <div class="form-row"><label>WhatsApp do cliente</label><input type="text" id="fTel" maxlength="20" placeholder="(00) 00000-0000"></div>
-        <!-- ======================= FIM: CAMPO WHATSAPP ======================= -->
+        <div class="form-row"><label>CPF/CNPJ (cobrança automática)</label><input type="text" id="fCpf" maxlength="20" placeholder="Somente se usar PIX automático"></div>
         <div class="form-row" id="rowStatus"><label>Situação do acesso</label><select id="fStatus"><option value="active">Ativo</option><option value="inactive">Inativo (bloqueado)</option></select></div>
       </div>
       <p class="dica" id="dicaSenha">Deixe a senha em branco para não alterar. Ao trocar a senha ou bloquear, o cliente é desconectado na hora.</p>
 
+      <div id="blocoReset" style="display:none">
+        <div class="linha-btn"><button class="btn btn-secondary btn-sm" type="button" id="btnResetCodigo"><i class="fas fa-key"></i> Gerar código de redefinição de senha</button></div>
+        <div class="reset-result" id="resetResultado">
+          <div style="font-size:12px;color:var(--text-secondary)">Código válido por <span id="resetMin">30</span> minutos. Envie ao cliente:</div>
+          <div class="codigo" id="resetCodigo">000000</div>
+          <div class="linha-btn" style="margin:0">
+            <button class="btn btn-whatsapp btn-sm" type="button" id="btnResetWhats"><i class="fab fa-whatsapp"></i> Enviar no WhatsApp</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="btnResetCopiar"><i class="fas fa-copy"></i> Copiar mensagem</button>
+          </div>
+        </div>
+      </div>
+
       <div class="secao"><i class="fas fa-id-badge"></i> Assinatura</div>
       <div class="form-grid">
-        <div class="form-row"><label>Plano</label><input type="text" id="fPlano" maxlength="60" list="listaPlanos" placeholder="Ex.: Profissional"><datalist id="listaPlanos"></datalist></div>
+        <div class="form-row"><label>Plano</label><input type="text" id="fPlano" maxlength="60" list="listaPlanos" placeholder="Ex.: Mensal · 1 usuário"><datalist id="listaPlanos"></datalist></div>
         <div class="form-row"><label>Valor da mensalidade (R$)</label><input type="number" id="fValor" min="0" step="0.01" value="0"></div>
         <div class="form-row"><label>Próximo vencimento</label><input type="date" id="fVenc"></div>
       </div>
+      <p class="dica">O número de usuários vem do nome do plano (ex.: "Mensal · 2 usuários" libera 2 usuários). Sem número, vale 1 usuário.</p>
       <div class="linha-btn">
         <button class="btn btn-secondary btn-sm" type="button" id="btnRenovar"><i class="fas fa-rotate"></i> Renovar +1 mês</button>
         <button class="btn btn-secondary btn-sm" type="button" id="btnHoje"><i class="fas fa-calendar-day"></i> Hoje + 1 mês</button>
@@ -358,7 +382,7 @@
   <div class="modal-box">
     <div class="modal-head"><h3>PIX padrão</h3><button class="modal-x" onclick="fecharModal('modalPix')"><i class="fas fa-times"></i></button></div>
     <div class="modal-body">
-      <p class="dica" style="margin-top:0">Seus dados de recebimento ficam guardados neste navegador e preenchem sozinhos os novos clientes. Se você mudar de chave, use "Aplicar a todos".</p>
+      <p class="dica" style="margin-top:0">Seus dados de recebimento ficam guardados no servidor (valem em qualquer aparelho) e preenchem sozinhos os novos clientes. Se você mudar de chave, use "Aplicar a todos".</p>
       <div class="form-grid">
         <div class="form-row"><label>Tipo de chave</label><select id="pTipo"><option value="">Selecione</option><option>CPF</option><option>CNPJ</option><option>E-mail</option><option>Telefone</option><option>Chave aleatória</option></select></div>
         <div class="form-row"><label>Chave PIX</label><input type="text" id="pChave" maxlength="140"></div>
@@ -376,6 +400,37 @@
   </div>
 </div>
 <!-- ======================= FIM: MODAL PIX PADRÃO ======================= -->
+
+<!-- ======================= INÍCIO: MODAL REGRAS DE COBRANÇA ======================= -->
+<div class="modal-overlay" id="modalRegras">
+  <div class="modal-box" style="max-width:520px">
+    <div class="modal-head"><h3>Regras de Cobrança</h3><button class="modal-x" onclick="fecharModal('modalRegras')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-row"><label>Dias de tolerância após o vencimento</label><input type="number" id="rGrace" min="0" max="30" step="1" value="5"></div>
+      <div class="form-row"><label>Depois da tolerância</label>
+        <select id="rModo">
+          <option value="readonly">Somente leitura (consulta e exporta, não cadastra nem edita)</option>
+          <option value="block">Bloqueio total das telas de clientes e pedidos</option>
+        </select>
+      </div>
+      <p class="dica">O cliente continua conseguindo entrar para renovar o plano e baixar seus dados. Avisos automáticos de vencimento (3 dias, 1 dia, no dia e após vencer) rodam todo dia se o Cron do Worker estiver ativo.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" id="btnSalvarRegras"><i class="fas fa-save"></i> Salvar regras</button>
+      <button class="btn btn-secondary" onclick="fecharModal('modalRegras')">Cancelar</button>
+    </div>
+  </div>
+</div>
+<!-- ======================= FIM: MODAL REGRAS DE COBRANÇA ======================= -->
+
+<!-- ======================= INÍCIO: MODAL COBRANÇAS WHATSAPP ======================= -->
+<div class="modal-overlay" id="modalCobr">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Cobranças (WhatsApp)</h3><button class="modal-x" onclick="fecharModal('modalCobr')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body" id="cobrLista"></div>
+  </div>
+</div>
+<!-- ======================= FIM: MODAL COBRANÇAS WHATSAPP ======================= -->
 
 <!-- ======================= INÍCIO: MODAL APARÊNCIA ======================= -->
 <div class="modal-overlay" id="modalAparencia">
@@ -460,7 +515,7 @@ const API = 'https://zapshoesb2b.maxcalcadosmax.workers.dev';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-let chave = sessionStorage.getItem('zapadmin_key') || '', usuarios = [];
+let adminToken = sessionStorage.getItem('zapadmin_token') || '', usuarios = [], pixPadrao = {};
 
 // ----- Utilidades -----
 let toastTimer;
@@ -512,14 +567,15 @@ function maisUmMes(iso) {
   const dim = new Date(y, m, 0).getDate();
   return hojeISO(new Date(y, m - 1, Math.min(d, dim)));
 }
+const seatsDe = plano => { const m = String(plano || '').match(/(\d+)\s*usu/i); return m ? Math.max(1, Number(m[1])) : 1; };
 
-// ----- API -----
+// ----- API (sessão por token; a chave só é enviada no login) -----
 async function api(path, options = {}) {
-  const headers = { 'X-Admin-Key': chave, ...(options.headers || {}) };
+  const headers = { 'X-Admin-Token': adminToken, ...(options.headers || {}) };
   if (options.body) headers['Content-Type'] = 'application/json';
   const r = await fetch(API + path, { ...options, headers });
   let data = {}; try { data = await r.json(); } catch {}
-  if (r.status === 401) { sair(true); throw new Error(data.message || 'Chave inválida.'); }
+  if (r.status === 401) { sair(true); throw new Error(data.message || 'Sessão expirada. Entre novamente.'); }
   if (!r.ok) throw new Error(data.message || 'Não foi possível concluir a operação.');
   return data;
 }
@@ -527,8 +583,8 @@ async function api(path, options = {}) {
 // Download autenticado (CSV / SQL)
 async function baixarArquivoAdmin(path, fallbackFilename) {
   try {
-    const r = await fetch(API + path, { headers: { 'X-Admin-Key': chave } });
-    if (r.status === 401) { sair(true); throw new Error('Chave inválida.'); }
+    const r = await fetch(API + path, { headers: { 'X-Admin-Token': adminToken } });
+    if (r.status === 401) { sair(true); throw new Error('Sessão expirada. Entre novamente.'); }
     if (!r.ok) {
       let msg = 'Erro ao gerar arquivo.';
       try { const j = await r.json(); if (j.message) msg = j.message; } catch {}
@@ -551,29 +607,42 @@ async function baixarArquivoAdmin(path, fallbackFilename) {
 
 // ----- Login -----
 function erroLogin(m) { const el = $('loginErro'); el.textContent = m; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 6000); }
+async function abrirPainel() {
+  usuarios = await api('/admin/users');
+  $('loginScreen').classList.add('hidden'); $('app').style.display = '';
+  renderLista();
+  carregarPixPadrao();
+  carregarPendencias(true);
+  carregarNotificacoes();
+  carregarManutencao();
+}
 async function entrar() {
-  const k = $('chaveAdmin').value.trim(); if (!k) return erroLogin('Informe a chave de administrador.');
+  const k = $('chaveAdmin').value.trim(), t = $('totpAdmin').value.trim();
+  if (!k) return erroLogin('Informe a chave de administrador.');
   const btn = $('btnEntrar'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
-  chave = k;
   try {
-    usuarios = await api('/admin/users');
-    sessionStorage.setItem('zapadmin_key', chave);
-    $('chaveAdmin').value = ''; $('loginScreen').classList.add('hidden'); $('app').style.display = '';
-    renderLista();
-    carregarPendencias(true);
-    carregarNotificacoes();
-    carregarManutencao();
-  } catch (e) { chave = ''; erroLogin(e.message); }
+    const r = await fetch(API + '/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: k, totp: t }) });
+    let d = {}; try { d = await r.json(); } catch {}
+    if (!r.ok) {
+      if (d.code === 'TOTP_REQUIRED') { $('totpAdmin').style.display = ''; $('totpAdmin').focus(); throw new Error('Digite o código de 6 dígitos do app autenticador.'); }
+      throw new Error(d.message || 'Falha no login.');
+    }
+    adminToken = d.token; sessionStorage.setItem('zapadmin_token', adminToken);
+    $('chaveAdmin').value = ''; $('totpAdmin').value = '';
+    await abrirPainel();
+  } catch (e) { adminToken = ''; erroLogin(e.message); }
   finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-lock-open"></i> Entrar'; }
 }
 function sair(silencioso) {
-  chave = ''; sessionStorage.removeItem('zapadmin_key'); usuarios = []; ultimoQtd = 0;
+  if (adminToken && !silencioso) { fetch(API + '/admin/logout', { method: 'POST', headers: { 'X-Admin-Token': adminToken } }).catch(() => {}); }
+  adminToken = ''; sessionStorage.removeItem('zapadmin_token'); usuarios = []; ultimoQtd = 0;
   fecharMenuAdmin();
   $('app').style.display = 'none'; $('loginScreen').classList.remove('hidden');
   if (!silencioso) $('chaveAdmin').focus();
 }
 $('btnEntrar').onclick = entrar;
-$('chaveAdmin').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+$('chaveAdmin').addEventListener('keydown', e => { if (e.key === 'Enter') { $('totpAdmin').style.display !== 'none' ? $('totpAdmin').focus() : entrar(); } });
+$('totpAdmin').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
 $('btnSair').onclick = () => sair(false);
 
 // ----- Lista e Relatório por Período -----
@@ -619,12 +688,13 @@ function renderLista() {
     if (f === 'semplano') return st(u) === 'semplano';
     return true;
   });
-  $('listaPlanos').innerHTML = [...new Set(usuarios.map(u => u.plan).filter(Boolean).concat(['Básico', 'Profissional', 'Premium']))].map(p => `<option value="${esc(p)}">`).join('');
+  $('listaPlanos').innerHTML = [...new Set(usuarios.map(u => u.plan).filter(Boolean).concat(['Mensal · 1 usuário', 'Mensal · 2 usuários', 'Trimestral · 1 usuário', 'Trimestral · 2 usuários', 'Semestral · 1 usuário', 'Semestral · 2 usuários', 'Anual · 1 usuário', 'Anual · 2 usuários']))].map(p => `<option value="${esc(p)}">`).join('');
   $('lista').innerHTML = rows.length ? rows.map(u => { const s = situacao(u); return `
     <div class="cli${u.status === 'inactive' ? ' inativo' : ''}" onclick="editar('${esc(u.id)}')">
       <div><h4>${esc(u.full_name || u.email)}</h4>
         <div class="meta"><span><i class="fas fa-envelope"></i> ${esc(u.email)}</span>
           <span>Plano: <strong>${esc(u.plan || '—')}</strong></span>
+          <span>Usuários: <strong>${1 + Number(u.team_count || 0)}/${seatsDe(u.plan)}</strong></span>
           <span>Valor: <strong>${u.amount ? money(u.amount) : '—'}</strong></span>
           <span>Vencimento: <strong>${esc(isoLabel(u.due_date))}</strong></span></div></div>
       <div class="lado"><span class="pill ${s.cls}">${esc(s.txt)}</span>${u.phone ? `<button class="btn btn-whatsapp btn-sm" onclick="event.stopPropagation();whatsapp(this.dataset.p)" data-p="${esc(u.phone)}"><i class="fab fa-whatsapp"></i></button>` : ''}</div></div>`; }).join('')
@@ -634,56 +704,68 @@ $('busca').addEventListener('input', renderLista);
 $('filtro').addEventListener('change', renderLista);
 $('filtroPeriodo').addEventListener('change', renderLista);
 
-// ----- PIX padrão (guardado neste navegador) -----
-const PIX_KEY = 'zapadmin_pix_padrao';
-const lerPadrao = () => { try { return JSON.parse(localStorage.getItem(PIX_KEY) || '{}'); } catch { return {}; } };
+// ----- PIX padrão (guardado no servidor) -----
+async function carregarPixPadrao() {
+  try { pixPadrao = await api('/admin/pix-default'); } catch { pixPadrao = {}; }
+  // migra o padrão antigo guardado só neste navegador, se o servidor ainda estiver vazio
+  if (!pixPadrao.chave) {
+    try {
+      const antigo = JSON.parse(localStorage.getItem('zapadmin_pix_padrao') || '{}');
+      if (antigo.chave) { pixPadrao = await api('/admin/pix-default', { method: 'PUT', body: JSON.stringify(antigo) }); localStorage.removeItem('zapadmin_pix_padrao'); toast('PIX padrão migrado para o servidor.', 'info'); }
+    } catch {}
+  }
+}
 function abrirPixPadrao() {
-  const p = lerPadrao();
+  const p = pixPadrao || {};
   $('pTipo').value = p.tipo || ''; $('pChave').value = p.chave || ''; $('pNome').value = p.nome || ''; $('pBanco').value = p.banco || ''; $('pPayload').value = p.payload || '';
   abrirModal('modalPix');
 }
 $('menuPixPadrao').onclick = () => { fecharMenuAdmin(); abrirPixPadrao(); };
 function lerFormPadrao() { return { tipo: $('pTipo').value, chave: $('pChave').value.trim(), nome: $('pNome').value.trim(), banco: $('pBanco').value.trim(), payload: $('pPayload').value.trim() }; }
-$('btnSalvarPadrao').onclick = () => { localStorage.setItem(PIX_KEY, JSON.stringify(lerFormPadrao())); toast('PIX padrão salvo neste navegador.'); fecharModal('modalPix'); };
+$('btnSalvarPadrao').onclick = async () => {
+  try { pixPadrao = await api('/admin/pix-default', { method: 'PUT', body: JSON.stringify(lerFormPadrao()) }); toast('PIX padrão salvo no servidor.'); fecharModal('modalPix'); }
+  catch (e) { toast(e.message, 'error'); }
+};
 $('btnAplicarTodos').onclick = async () => {
   const p = lerFormPadrao();
   if (!p.chave) return toast('Preencha ao menos a chave PIX.', 'error');
   if (!usuarios.length) return toast('Não há clientes.', 'error');
   if (!confirm(`Aplicar estes dados de PIX a TODOS os ${usuarios.length} clientes? Plano, valor e vencimento de cada um não mudam.`)) return;
-  localStorage.setItem(PIX_KEY, JSON.stringify(p));
   const btn = $('btnAplicarTodos'); btn.disabled = true;
   try {
-    for (const u of usuarios) {
-      await api('/admin/subscriptions/' + encodeURIComponent(u.id), { method: 'PUT', body: JSON.stringify({
-        plan: u.plan || '', amount: u.amount || 0, due_date: u.due_date || '',
-        pix_key_type: p.tipo, pix_key: p.chave, pix_name: p.nome, bank: p.banco, pix_payload: p.payload }) });
-    }
+    pixPadrao = await api('/admin/pix-default', { method: 'PUT', body: JSON.stringify(p) });
+    await api('/admin/pix-default/apply', { method: 'POST' });
     toast('PIX aplicado a todos os clientes.'); fecharModal('modalPix'); await carregar();
   } catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
 };
 $('btnUsarPadrao').onclick = () => {
-  const p = lerPadrao();
+  const p = pixPadrao || {};
   if (!p.chave) return toast('Cadastre antes o "PIX padrão" no menu.', 'error');
   $('fPixTipo').value = p.tipo || ''; $('fPixChave').value = p.chave || ''; $('fPixNome').value = p.nome || ''; $('fBanco').value = p.banco || ''; $('fPayload').value = p.payload || '';
   toast('PIX padrão preenchido.', 'info');
 };
 
 // ----- Cliente: novo / editar / salvar -----
-function limparForm() { ['fId', 'fNome', 'fEmail', 'fSenha', 'fTel', 'fPlano', 'fVenc', 'fPixChave', 'fPixNome', 'fBanco', 'fPayload'].forEach(i => $(i).value = ''); $('fValor').value = 0; $('fPixTipo').value = ''; $('fStatus').value = 'active'; }
+function limparForm() {
+  ['fId', 'fNome', 'fEmail', 'fSenha', 'fTel', 'fCpf', 'fPlano', 'fVenc', 'fPixChave', 'fPixNome', 'fBanco', 'fPayload'].forEach(i => $(i).value = '');
+  $('fValor').value = 0; $('fPixTipo').value = ''; $('fStatus').value = 'active';
+  $('resetResultado').classList.remove('show');
+}
 $('btnNovo').onclick = () => {
   limparForm(); $('mTitulo').textContent = 'Novo cliente';
-  $('lSenha').textContent = 'Senha provisória *'; $('rowStatus').style.display = 'none';
+  $('lSenha').textContent = 'Senha provisória *'; $('rowStatus').style.display = 'none'; $('blocoReset').style.display = 'none';
   $('dicaSenha').textContent = 'O cliente entra com este e-mail e esta senha e pode trocá-la depois em Configurações → Minha Conta.';
-  const p = lerPadrao(); if (p.chave) { $('fPixTipo').value = p.tipo || ''; $('fPixChave').value = p.chave; $('fPixNome').value = p.nome || ''; $('fBanco').value = p.banco || ''; $('fPayload').value = p.payload || ''; }
+  const p = pixPadrao || {}; if (p.chave) { $('fPixTipo').value = p.tipo || ''; $('fPixChave').value = p.chave; $('fPixNome').value = p.nome || ''; $('fBanco').value = p.banco || ''; $('fPayload').value = p.payload || ''; }
   $('fVenc').value = maisUmMes('');
   abrirModal('modalCli'); $('fNome').focus();
 };
 function editar(id) {
   const u = usuarios.find(x => String(x.id) === String(id)); if (!u) return;
   limparForm(); $('mTitulo').textContent = 'Editar cliente';
-  $('lSenha').textContent = 'Nova senha (opcional)'; $('rowStatus').style.display = '';
+  $('lSenha').textContent = 'Nova senha (opcional)'; $('rowStatus').style.display = ''; $('blocoReset').style.display = '';
   $('dicaSenha').textContent = 'Deixe a senha em branco para não alterar. Ao trocar a senha ou bloquear, o cliente é desconectado na hora.';
-  $('fId').value = u.id; $('fNome').value = u.full_name || ''; $('fEmail').value = u.email || ''; $('fTel').value = u.phone || ''; $('fStatus').value = u.status === 'inactive' ? 'inactive' : 'active';
+  $('fId').value = u.id; $('fNome').value = u.full_name || ''; $('fEmail').value = u.email || ''; $('fTel').value = u.phone || ''; $('fCpf').value = u.cpf_cnpj || '';
+  $('fStatus').value = u.status === 'inactive' ? 'inactive' : 'active';
   $('fPlano').value = u.plan || ''; $('fValor').value = u.amount || 0; $('fVenc').value = String(u.due_date || '').slice(0, 10);
   $('fPixTipo').value = u.pix_key_type || ''; $('fPixChave').value = u.pix_key || ''; $('fPixNome').value = u.pix_name || ''; $('fBanco').value = u.bank || ''; $('fPayload').value = u.pix_payload || '';
   abrirModal('modalCli');
@@ -698,15 +780,34 @@ $('btnSalvar').onclick = async () => {
   if (id && senha && senha.length < 6) return toast('A nova senha precisa ter pelo menos 6 caracteres.', 'error');
   const sub = { plan: $('fPlano').value.trim(), amount: Number($('fValor').value) || 0, due_date: $('fVenc').value || '',
     pix_key_type: $('fPixTipo').value, pix_key: $('fPixChave').value.trim(), pix_name: $('fPixNome').value.trim(), bank: $('fBanco').value.trim(), pix_payload: $('fPayload').value.trim() };
+  const base = { full_name: nome, phone: $('fTel').value.trim(), cpf_cnpj: $('fCpf').value.trim(), email };
   const btn = $('btnSalvar'); btn.disabled = true;
   try {
     let uid = id;
-    if (id) await api('/admin/users/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify({ full_name: nome, phone: $('fTel').value.trim(), email, status: $('fStatus').value, new_password: senha }) });
-    else { const r = await api('/admin/users', { method: 'POST', body: JSON.stringify({ full_name: nome, phone: $('fTel').value.trim(), email, password: senha }) }); uid = r.id; }
+    if (id) await api('/admin/users/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify({ ...base, status: $('fStatus').value, new_password: senha }) });
+    else { const r = await api('/admin/users', { method: 'POST', body: JSON.stringify({ ...base, password: senha }) }); uid = r.id; }
     await api('/admin/subscriptions/' + encodeURIComponent(uid), { method: 'PUT', body: JSON.stringify(sub) });
     toast(id ? 'Cliente atualizado!' : 'Cliente criado!'); fecharModal('modalCli'); await carregar();
   } catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
 };
+
+// ----- Código de redefinição de senha (para enviar pelo WhatsApp) -----
+let resetMsg = '', resetFone = '';
+$('btnResetCodigo').onclick = async () => {
+  const id = $('fId').value; if (!id) return;
+  const u = usuarios.find(x => String(x.id) === String(id));
+  const btn = $('btnResetCodigo'); btn.disabled = true;
+  try {
+    const r = await api('/admin/users/' + encodeURIComponent(id) + '/reset-code', { method: 'POST' });
+    $('resetCodigo').textContent = r.code; $('resetMin').textContent = r.expires_minutes;
+    resetFone = (u && u.phone) || $('fTel').value;
+    resetMsg = `Seu código para redefinir a senha do ZAP SHOES é ${r.code}. Vale por ${r.expires_minutes} minutos. Na tela de login, toque em "Esqueci minha senha", informe seu e-mail, o código e a nova senha.`;
+    $('btnResetWhats').style.display = resetFone ? '' : 'none';
+    $('resetResultado').classList.add('show');
+  } catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
+};
+$('btnResetWhats').onclick = () => whatsapp(resetFone, resetMsg);
+$('btnResetCopiar').onclick = () => { navigator.clipboard.writeText(resetMsg).then(() => toast('Mensagem copiada.')).catch(() => toast('Não foi possível copiar.', 'error')); };
 
 // ======================= INÍCIO: JS ADMIN — instalar, tema, whatsapp, pendências e extras =======================
 // ---- Instalar app ----
@@ -739,6 +840,40 @@ function whatsapp(phone, texto) {
   window.open('https://wa.me/' + (d.startsWith('55') ? d : '55' + d) + (texto ? '?text=' + encodeURIComponent(texto) : ''), '_blank', 'noopener');
 }
 
+// ---- Cobranças (lista de quem vence / venceu, com mensagem pronta) ----
+function msgCobranca(u) {
+  const d = diasAte(u.due_date), nome = String(u.full_name || '').trim().split(/\s+/)[0] || '';
+  const quando = d < 0 ? `venceu há ${-d} dia(s)` : d === 0 ? 'vence hoje' : `vence em ${d} dia(s)`;
+  const link = new URL('./', location.href).href;
+  return `Olá, ${nome}! Passando para avisar que sua assinatura do ZAP SHOES ${quando} (${isoLabel(u.due_date)}). Para renovar, acesse ${link}, vá em Configurações → Minha Assinatura e pague pelo PIX. Qualquer dúvida estou à disposição!`;
+}
+function abrirCobrancas() {
+  const lista = usuarios.filter(u => u.status !== 'inactive' && u.due_date).map(u => ({ u, d: diasAte(u.due_date) }))
+    .filter(x => x.d !== null && x.d <= 5).sort((a, b) => a.d - b.d);
+  $('cobrLista').innerHTML = lista.length ? lista.map(({ u, d }) => `
+    <div class="pend"><h4>${esc(u.full_name || u.email)} <span class="pill ${d < 0 ? 'p-bad' : 'p-warn'}">${d < 0 ? `Vencida há ${-d}d` : d === 0 ? 'Vence hoje' : `Vence em ${d}d`}</span></h4>
+      <div class="meta"><span>Plano: <strong>${esc(u.plan || '—')}</strong></span><span>Valor: <strong>${u.amount ? money(u.amount) : '—'}</strong></span><span>Vencimento: ${esc(isoLabel(u.due_date))}</span></div>
+      <div class="acoes">${u.phone ? `<button class="btn btn-whatsapp btn-sm" onclick="whatsapp(this.dataset.p, this.dataset.m)" data-p="${esc(u.phone)}" data-m="${esc(msgCobranca(u))}"><i class="fab fa-whatsapp"></i> Cobrar no WhatsApp</button>` : '<span style="font-size:12px;color:var(--text-dim)">Sem WhatsApp cadastrado</span>'}
+        <button class="btn btn-secondary btn-sm" onclick="fecharModal('modalCobr');editar('${esc(u.id)}')"><i class="fas fa-edit"></i> Abrir cliente</button></div></div>`).join('')
+    : '<div class="vazio">Ninguém vencido ou vencendo nos próximos 5 dias. 👏</div>';
+  abrirModal('modalCobr');
+}
+$('menuCobrancas').onclick = () => { fecharMenuAdmin(); abrirCobrancas(); };
+
+// ---- Regras de cobrança ----
+$('menuRegras').onclick = async () => {
+  fecharMenuAdmin();
+  try { const b = await api('/admin/billing-settings'); $('rGrace').value = b.grace_days; $('rModo').value = b.mode; } catch (e) { return toast(e.message, 'error'); }
+  abrirModal('modalRegras');
+};
+$('btnSalvarRegras').onclick = async () => {
+  const btn = $('btnSalvarRegras'); btn.disabled = true;
+  try {
+    await api('/admin/billing-settings', { method: 'PUT', body: JSON.stringify({ grace_days: Number($('rGrace').value) || 0, mode: $('rModo').value }) });
+    toast('Regras de cobrança salvas.'); fecharModal('modalRegras');
+  } catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
+};
+
 // ---- Pendências de pagamento ----
 let pendencias = [], ultimoQtd = 0;
 const TIPO_REQ = { change: 'Troca de plano', renewal: 'Mensalidade / renovação' };
@@ -758,9 +893,9 @@ async function carregarPendencias(abrirSeHouver) {
 function renderPendencias() {
   $('pendLista').innerHTML = pendencias.length ? pendencias.map(p => `
     <div class="pend"><h4>${esc(p.full_name || p.email)} <span class="pill p-warn">${esc(TIPO_REQ[p.kind] || p.kind)}</span></h4>
-      <div class="meta"><span>Plano: <strong>${esc(p.plan_name)}</strong></span><span>Valor: <strong>${money(p.amount)}</strong></span><span>Enviado: ${esc(String(p.proof_sent_at || '').slice(0, 16).replace('T', ' '))}</span></div>
+      <div class="meta"><span>Plano: <strong>${esc(p.plan_name)}</strong></span><span>Valor: <strong>${money(p.amount)}</strong></span><span>${p.status === 'proof_sent' ? 'Enviado: ' + esc(String(p.proof_sent_at || '').slice(0, 16).replace('T', ' ')) : 'Aguardando comprovante'}</span></div>
       <div class="acoes">
-        <button class="btn btn-secondary btn-sm" onclick="verComprovante('${esc(p.id)}')"><i class="fas fa-paperclip"></i> Ver comprovante</button>
+        ${p.status === 'proof_sent' ? `<button class="btn btn-secondary btn-sm" onclick="verComprovante('${esc(p.id)}')"><i class="fas fa-paperclip"></i> Ver comprovante</button>` : ''}
         <button class="btn btn-primary btn-sm" onclick="decidir('${esc(p.id)}','approve')"><i class="fas fa-check"></i> Confirmar PIX e liberar</button>
         <button class="btn btn-danger btn-sm" onclick="decidir('${esc(p.id)}','reject')"><i class="fas fa-times"></i> Recusar</button>
       </div></div>`).join('') : '<div class="vazio">Nenhum pagamento aguardando conferência.</div>';
@@ -867,21 +1002,14 @@ $('menuBackupSql').onclick = () => { fecharMenuAdmin(); baixarArquivoAdmin('/adm
 $('btnQuickCsv').onclick = () => baixarArquivoAdmin('/admin/export-csv', 'zapshoes_assinantes.csv');
 $('btnQuickSql').onclick = () => baixarArquivoAdmin('/admin/backup-sql', 'zapshoes_d1_backup.sql');
 
-setInterval(() => { if (chave) { carregarPendencias(false); carregarNotificacoes(); } }, 60000);
+setInterval(() => { if (adminToken) { carregarPendencias(false); carregarNotificacoes(); } }, 60000);
 // ======================= FIM: JS ADMIN =======================
 
 // ----- Início -----
-if (chave) {
+if (adminToken) {
   (async () => {
-    try {
-      usuarios = await api('/admin/users');
-      $('loginScreen').classList.add('hidden');
-      $('app').style.display = '';
-      renderLista();
-      carregarPendencias(true);
-      carregarNotificacoes();
-      carregarManutencao();
-    } catch { sair(true); }
+    try { await abrirPainel(); }
+    catch { sair(true); }
   })();
 } else $('chaveAdmin').focus();
 </script>
