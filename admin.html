@@ -880,6 +880,16 @@ $('btnInstalar').onclick = async () => { if (!promptInstalar) return; promptInst
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // ---- Aparência ----
+async function syncAdminPrefs() {
+  if (!adminToken) return;
+  try {
+    const p = await api('/admin/prefs');
+    if (p?.tema && p.tema !== (localStorage.getItem('zapadmin_tema') || 'auto')) {
+      localStorage.setItem('zapadmin_tema', p.tema);
+      aplicarTema();
+    }
+  } catch {}
+}
 function aplicarTema() {
   const pref = localStorage.getItem('zapadmin_tema') || 'auto';
   const ef = pref === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro') : pref;
@@ -890,11 +900,17 @@ function aplicarTema() {
   document.querySelector('meta[name="theme-color"]').setAttribute('content', cor);
   document.querySelectorAll('.tema-btn').forEach(b => b.classList.toggle('ativo', b.dataset.tema === pref));
 }
-document.querySelectorAll('.tema-btn').forEach(b => b.onclick = () => { localStorage.setItem('zapadmin_tema', b.dataset.tema); aplicarTema(); });
+document.querySelectorAll('.tema-btn').forEach(b => b.onclick = async () => {
+  const tema = b.dataset.tema;
+  localStorage.setItem('zapadmin_tema', tema);
+  aplicarTema();
+  if (adminToken) {
+    try { await api('/admin/prefs', { method: 'PUT', body: JSON.stringify({ tema }) }); } catch {}
+  }
+});
 $('menuAparencia').onclick = () => { fecharMenuAdmin(); abrirModal('modalAparencia'); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', aplicarTema);
 aplicarTema();
-
 // ---- WhatsApp do cliente ----
 function whatsapp(phone, texto) {
   const d = String(phone || '').replace(/\D/g, '');
