@@ -525,7 +525,7 @@ const API = 'https://zapshoesb2b.maxcalcadosmax.workers.dev';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-let adminToken = sessionStorage.getItem('zapadmin_token') || '', usuarios = [], pixPadrao = {};
+let adminToken = localStorage.getItem('zapadmin_token') || '', usuarios = [], pixPadrao = {};
 
 // ----- Utilidades -----
 let toastTimer;
@@ -651,7 +651,7 @@ async function entrar() {
       throw new Error(d.message || 'Chave de administrador incorreta.');
     }
     adminToken = d.token;
-    sessionStorage.setItem('zapadmin_token', adminToken);
+    localStorage.setItem('zapadmin_token', adminToken);
     $('chaveAdmin').value = '';
     $('totpAdmin').value = '';
     $('totpAdmin').style.display = 'none';
@@ -666,7 +666,7 @@ async function entrar() {
 }
 function sair(silencioso) {
   if (adminToken && !silencioso) { fetch(API + '/admin/logout', { method: 'POST', headers: { 'X-Admin-Token': adminToken } }).catch(() => {}); }
-  adminToken = ''; sessionStorage.removeItem('zapadmin_token'); usuarios = []; ultimoQtd = 0;
+  adminToken = ''; localStorage.removeItem('zapadmin_token'); usuarios = []; ultimoQtd = 0;
   fecharMenuAdmin();
   $('app').style.display = 'none'; $('loginScreen').classList.remove('hidden');
   if (!silencioso) $('chaveAdmin').focus();
