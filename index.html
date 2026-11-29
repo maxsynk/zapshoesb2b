@@ -963,7 +963,7 @@
 // ----- INÍCIO: JS 1 — CONSTANTES E ESTADO -----
 const APP_VERSION = "7.0";
 const API = 'https://zapshoesb2b.maxcalcadosmax.workers.dev';
-const SUPORTE_WHATSAPP = '5537999999999'; // TROQUE pelo seu WhatsApp de suporte (55 + DDD + número)
+const SUPORTE_WHATSAPP = '5537991580171'; // TROQUE pelo seu WhatsApp de suporte (55 + DDD + número)
 let token = '', currentUser = null, clients = [], orders = [], sessionExpiry = 0, sessionTimer = null, statusTimer = null;
 let draftItems = [], editingItem = -1, pdfCtx = null, meState = null;
 const $ = id => document.getElementById(id);
@@ -1618,18 +1618,71 @@ async function toggleRecebido(orderId, idx, el) {
   } catch (e) { el.checked = !marcado; toast(e.message, 'error'); }
   finally { el.disabled = false; }
 }
+
+// ===== INÍCIO: TRECHO A SUBSTITUIR ($('btnSalvarPedido').onclick) =====
 $('btnSalvarPedido').onclick = async () => {
   if (!clients.length) return toast('Cadastre um cliente antes de criar um pedido.', 'error');
-  if (!$('ordCliente').value) return toast('Selecione o cliente.', 'error');
-  if ($('itModelo').value.trim() && !commitItem()) return;
-  if (!draftItems.length) return toast('Adicione ao menos um produto ao pedido.', 'error');
+
+  // ===== VALIDAÇÃO TOLERANTE (cliente + modelo) =====
+  // 1) Cliente: lê do select real do DOM (evita variável dessincronizada)
+  const selCliente = document.getElementById('ordCliente')
+                  || document.getElementById('pedCliente')
+                  || document.getElementById('pedidoCliente')
+                  || document.querySelector('select[name="cliente"]')
+                  || document.querySelector('select[name="customer_id"]');
+  const clienteId = (selCliente && selCliente.value) || (window.clienteSelecionado?.id) || '';
+
+  // 2) Modelo: aceita model OU ref em qualquer item (usa draftItems deste arquivo)
+  const itens = (Array.isArray(draftItems) && draftItems.length)
+    ? draftItems
+    : (window.itensPedido || window.carrinhoPedido || []);
+  const temModelo = itens.some(it =>
+    String(it.model || it.modelo || it.ref || it.referencia || '').trim() !== ''
+  );
+
+  if (!clienteId) {
+    toast('Selecione o cliente do pedido.', 'error');
+    return;
+  }
+  if (!itens.length || !temModelo) {
+    toast('Informe ao menos um modelo de produto (modelo ou referência).', 'error');
+    return;
+  }
+
+  // Se houver algo digitado no campo de modelo ainda não adicionado, tenta incluir
+  if ($('itModelo') && $('itModelo').value.trim() && !commitItem()) return;
+  // ===== FIM DA VALIDAÇÃO =====
+
   const id = $('pedidoId').value, btn = $('btnSalvarPedido'); btn.disabled = true;
   try {
-    if (id) await api('/orders/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(orderPayload()) });
-    else await api('/orders', { method: 'POST', body: JSON.stringify(orderPayload()) });
+    const bodyPayload = buildOrderPayload({
+      client_id: clienteId,
+      carrier: $('ordTransportadora').value.trim(),
+      items: itens.map(it => ({
+        manufacturer: (it.manufacturer || it.fabricante || '').toString().trim(),
+        model: (it.model || it.modelo || it.ref || it.referencia || '').toString().trim(),
+        color: (it.color || it.cor || '').toString().trim(),
+        grade: (it.grade || it.size || it.tamanho || '').toString().trim(),
+        packaging: (it.packaging || it.embalagem || '').toString().trim(),
+        qty: Math.max(1, Math.floor(num(it.qty || it.quantity || 1))),
+        price: r2(it.price || it.valor || 0),
+        cost: r2(it.cost || it.interno_price || it.custo || 0),
+        received: !!it.received
+      })),
+      discount: $('ordDesconto').value,
+      freight: $('ordFrete').value,
+      total: $('ordTotal').value,
+      status: $('ordStatus').value,
+      pay: { paid: num($('ordPago').value), due: $('ordVencimento').value || '' }
+    });
+
+    if (id) await api('/orders/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(bodyPayload) });
+    else await api('/orders', { method: 'POST', body: JSON.stringify(bodyPayload) });
     toast(id ? 'Pedido atualizado!' : 'Pedido cadastrado!'); resetOrderForm(); await loadAll();
   } catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
 };
+// ===== FIM: TRECHO A SUBSTITUIR =====
+
 function resetOrderForm() {
   $('pedidoId').value = ''; $('ordTransportadora').value = '';
   draftItems = []; clearItemFields(); renderDraftItems();
