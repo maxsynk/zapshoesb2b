@@ -53,6 +53,7 @@
   .btn-secondary { background: rgba(255,255,255,0.04); color: var(--text-primary); border: 1px solid var(--border); }
   .btn-secondary:hover { border-color: var(--neon); }
   .btn-danger { background: var(--error); color: #fff; }
+  .btn-danger:hover:not(:disabled) { filter: brightness(1.08); }
   .btn-sm { padding: 8px 14px; font-size: 11px; }
   .form-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
   .form-row label { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); }
@@ -371,6 +372,7 @@
     </div>
     <div class="modal-foot">
       <button class="btn btn-primary" id="btnSalvar"><i class="fas fa-save"></i> Salvar</button>
+      <button class="btn btn-danger" id="btnExcluirCli" type="button" style="display:none"><i class="fas fa-trash"></i> Excluir</button>
       <button class="btn btn-secondary" onclick="fecharModal('modalCli')"><i class="fas fa-times"></i> Cancelar</button>
     </div>
   </div>
@@ -628,19 +630,16 @@ async function entrar() {
     });
     let d = {}; try { d = await r.json(); } catch {}
     if (!r.ok) {
-      // TOTP necessário → mostra campo
       if (d.code === 'TOTP_REQUIRED') {
         $('totpAdmin').style.display = '';
         $('totpAdmin').focus();
         throw new Error('Digite o código de 6 dígitos do app autenticador.');
       }
-      // TOTP inválido → limpa só o TOTP, mantém a chave
       if (r.status === 401 && /autenticador/i.test(d.message || '')) {
         $('totpAdmin').value = '';
         $('totpAdmin').focus();
         throw new Error(d.message || 'Código do autenticador inválido.');
       }
-      // Chave errada
       throw new Error(d.message || 'Chave de administrador incorreta.');
     }
     adminToken = d.token;
@@ -731,7 +730,6 @@ $('filtroPeriodo').addEventListener('change', renderLista);
 // ----- PIX padrão (guardado no servidor) -----
 async function carregarPixPadrao() {
   try { pixPadrao = await api('/admin/pix-default'); } catch { pixPadrao = {}; }
-  // migra o padrão antigo guardado só neste navegador, se o servidor ainda estiver vazio
   if (!pixPadrao.chave) {
     try {
       const antigo = JSON.parse(localStorage.getItem('zapadmin_pix_padrao') || '{}');
@@ -769,11 +767,12 @@ $('btnUsarPadrao').onclick = () => {
   toast('PIX padrão preenchido.', 'info');
 };
 
-// ----- Cliente: novo / editar / salvar -----
+// ----- Cliente: novo / editar / salvar / excluir -----
 function limparForm() {
   ['fId', 'fNome', 'fEmail', 'fSenha', 'fTel', 'fCpf', 'fPlano', 'fVenc', 'fPixChave', 'fPixNome', 'fBanco', 'fPayload'].forEach(i => $(i).value = '');
   $('fValor').value = 0; $('fPixTipo').value = ''; $('fStatus').value = 'active';
   $('resetResultado').classList.remove('show');
+  $('btnExcluirCli').style.display = 'none';
 }
 $('btnNovo').onclick = () => {
   limparForm(); $('mTitulo').textContent = 'Novo cliente';
@@ -787,6 +786,7 @@ function editar(id) {
   const u = usuarios.find(x => String(x.id) === String(id)); if (!u) return;
   limparForm(); $('mTitulo').textContent = 'Editar cliente';
   $('lSenha').textContent = 'Nova senha (opcional)'; $('rowStatus').style.display = ''; $('blocoReset').style.display = '';
+  $('btnExcluirCli').style.display = '';
   $('dicaSenha').textContent = 'Deixe a senha em branco para não alterar. Ao trocar a senha ou bloquear, o cliente é desconectado na hora.';
   $('fId').value = u.id; $('fNome').value = u.full_name || ''; $('fEmail').value = u.email || ''; $('fTel').value = u.phone || ''; $('fCpf').value = u.cpf_cnpj || '';
   $('fStatus').value = u.status === 'inactive' ? 'inactive' : 'active';
@@ -813,6 +813,26 @@ $('btnSalvar').onclick = async () => {
     await api('/admin/subscriptions/' + encodeURIComponent(uid), { method: 'PUT', body: JSON.stringify(sub) });
     toast(id ? 'Cliente atualizado!' : 'Cliente criado!'); fecharModal('modalCli'); await carregar();
   } catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
+};
+
+$('btnExcluirCli').onclick = async () => {
+  const id = $('fId').value;
+  if (!id) return;
+  const nome = $('fNome').value.trim() || $('fEmail').value.trim() || 'este cliente';
+  if (!confirm(`Excluir permanentemente "${nome}" e os dados de assinatura/sessão vinculados? Essa ação não pode ser desfeita.`)) return;
+
+  const btn = $('btnExcluirCli');
+  btn.disabled = true;
+  try {
+    await api('/admin/users/' + encodeURIComponent(id), { method: 'DELETE' });
+    toast('Cliente excluído!');
+    fecharModal('modalCli');
+    await carregar();
+  } catch (e) {
+    toast(e.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
 };
 
 // ----- Código de redefinição de senha (para enviar pelo WhatsApp) -----
