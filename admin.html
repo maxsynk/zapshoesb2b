@@ -625,10 +625,12 @@ async function abrirPainel() {
   carregarPendencias(true);
   carregarManutencao();
   
-  // Verifica notificações
+  // AQUI: Carrega notificações e verifica se tem alguma não lida
   await carregarNotificacoes();
   const temNaoLida = notificacoes.some(n => !Number(n.is_read));
+  
   if (temNaoLida) {
+    // Se tiver alguma notificação nova, abre o modal automaticamente após 1 segundo
     setTimeout(() => {
       if (notificacoes.length > 0) abrirModal('modalNotif');
     }, 1000);
