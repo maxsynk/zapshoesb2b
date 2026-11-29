@@ -2360,25 +2360,87 @@ renderDraftItems();
 (async () => { const ok = await restoreSession(); if (!ok) { showLogin(); $('loginEmail').focus(); } })();
 // ----- FIM: JS 12 -----
 </script>
-<!-- ======================= FIM: BLOCO JAVASCRIPT ======================= -->
-
+<!-- ======================= FIM: BLOCO JAVASCRIPT ======================= -->  
+  <script>
+// --- STATUS ONLINE/OFFLINE ---
 function atualizarStatusNet() {
   const online = navigator.onLine;
-  const el = document.getElementById('statusNet');
+  const el = document.getElementById('statusPill');
   if (el) {
-    if (online) {
-      el.classList.add('online');
-      el.querySelector('.label').textContent = 'ONLINE';
-    } else {
-      el.classList.remove('online');
-      el.querySelector('.label').textContent = 'OFFLINE';
-    }
+    if (online) { el.classList.add('online'); el.querySelector('.label').textContent = 'ONLINE'; }
+    else { el.classList.remove('online'); el.querySelector('.label').textContent = 'OFFLINE'; }
   }
 }
 window.addEventListener('online', atualizarStatusNet);
 window.addEventListener('offline', atualizarStatusNet);
 document.addEventListener('DOMContentLoaded', atualizarStatusNet);
-// Atualiza a cada 10s caso perca conexão sem disparar evento
-setInterval(atualizarStatusNet, 10000);  
+setInterval(atualizarStatusNet, 10000);
+</script>
+  <script>
+// --- MÁSCARAS AUTOMÁTICAS ---
+function aplicarMascaraTelefone(v) {
+  v = v.replace(/\D/g, ""); if (v.length > 11) v = v.slice(0, 11);
+  if (v.length > 10) return v.replace(/^(\d{2})(\d{5})(\d{4}).*/, "($1) $2-$3");
+  if (v.length > 6) return v.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, "($1) $2-$3");
+  if (v.length > 2) return v.replace(/^(\d{2})(\d{0,5})/, "($1) $2");
+  return v;
+}
+function aplicarMascaraCPF(v) {
+  v = v.replace(/\D/g, "");
+  if (v.length <= 11) return v.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+  if (v.length > 11) return v.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2}).*/, "$1.$2.$3/$4-$5");
+  return v;
+}
+function aplicarMascaraCEP(v) { v = v.replace(/\D/g, ""); return v.replace(/^(\d{5})(\d)/, "$1-$2"); }
+
+document.addEventListener('input', function(e) {
+  if (e.target.tagName === 'INPUT') {
+    const name = (e.target.name || e.target.id || '').toLowerCase();
+    const placeholder = (e.target.placeholder || '').toLowerCase();
+    if (name.includes('tel') || name.includes('whats') || placeholder.includes('(00)')) e.target.value = aplicarMascaraTelefone(e.target.value);
+    else if (name.includes('cpf') || name.includes('cnpj') || placeholder.includes('cpf')) e.target.value = aplicarMascaraCPF(e.target.value);
+    else if (name.includes('cep') || placeholder.includes('00000-000')) e.target.value = aplicarMascaraCEP(e.target.value);
+  }
+});
+
+// --- FACILITAR DIGITAÇÃO DE VALORES ---
+document.addEventListener('focusin', function(e) {
+  if (e.target.type === 'number' || (e.target.name || e.target.id || '').toLowerCase().includes('valor')) {
+    if (e.target.value === '0' || e.target.value === '0.00' || e.target.value === '') e.target.value = '';
+    if (e.target.type === 'number') setTimeout(() => e.target.select(), 10);
+  }
+});
+</script>
+  <script>
+// --- BUSCA DE CEP AUTOMÁTICA ---
+document.addEventListener('blur', async function(e) {
+  const isCep = (e.target.name || e.target.id || '').toLowerCase().includes('cep');
+  if (isCep) {
+    const cep = e.target.value.replace(/\D/g, '');
+    if (cep.length === 8) {
+      try {
+        const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+        const d = await r.json();
+        if (!d.erro) {
+          const form = e.target.closest('form') || document;
+          const preencher = (termos, valor) => {
+            const input = Array.from(form.querySelectorAll('input')).find(i => {
+              const n = (i.name || i.id || '').toLowerCase();
+              return termos.some(t => n.includes(t));
+            });
+            if (input) input.value = valor;
+          };
+          preencher(['rua', 'endereco', 'address'], d.logradouro);
+          preencher(['bairro', 'neighborhood'], d.bairro);
+          preencher(['cidade', 'city'], d.localidade);
+          preencher(['uf', 'estado', 'state'], d.uf);
+          const numInput = Array.from(form.querySelectorAll('input')).find(i => (i.name || i.id || '').toLowerCase().includes('num'));
+          if (numInput) numInput.focus();
+        }
+      } catch (err) { console.error('Erro ao buscar CEP', err); }
+    }
+  }
+}, true);
+</script>
  </body>
 </html>
