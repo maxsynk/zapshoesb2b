@@ -1242,6 +1242,7 @@ function iniciarApp() {
   clearInterval(sessionTimer); clearInterval(statusTimer);
   sessionTimer = setInterval(updateSessionClock, 30000);
   statusTimer = setInterval(verificarStatus, 30000);
+  setInterval(() => { if (localStorage.getItem('zap_token')) carregarClientes(); }, 60000);
   irParaAba('dashboard'); resetOrderForm(); loadBrand(); loadAll(); loadMe(); loadAssinatura(); loadNotificacoesCli(); atualizarCardInstalar();
 }
 async function restoreSession() {
