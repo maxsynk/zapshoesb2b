@@ -2360,7 +2360,8 @@ renderDraftItems();
 // ----- FIM: JS 12 -----
 </script>
 <!-- ======================= FIM: BLOCO JAVASCRIPT ======================= -->
- function atualizarStatusNet() {
+
+function atualizarStatusNet() {
   const online = navigator.onLine;
   const el = document.getElementById('statusNet');
   if (el) {
@@ -2377,6 +2378,6 @@ window.addEventListener('online', atualizarStatusNet);
 window.addEventListener('offline', atualizarStatusNet);
 document.addEventListener('DOMContentLoaded', atualizarStatusNet);
 // Atualiza a cada 10s caso perca conexão sem disparar evento
-setInterval(atualizarStatusNet, 10000); 
-</body>
+setInterval(atualizarStatusNet, 10000);  
+ </body>
 </html>
