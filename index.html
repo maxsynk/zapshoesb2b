@@ -2360,5 +2360,23 @@ renderDraftItems();
 // ----- FIM: JS 12 -----
 </script>
 <!-- ======================= FIM: BLOCO JAVASCRIPT ======================= -->
+ function atualizarStatusNet() {
+  const online = navigator.onLine;
+  const el = document.getElementById('statusNet');
+  if (el) {
+    if (online) {
+      el.classList.add('online');
+      el.querySelector('.label').textContent = 'ONLINE';
+    } else {
+      el.classList.remove('online');
+      el.querySelector('.label').textContent = 'OFFLINE';
+    }
+  }
+}
+window.addEventListener('online', atualizarStatusNet);
+window.addEventListener('offline', atualizarStatusNet);
+document.addEventListener('DOMContentLoaded', atualizarStatusNet);
+// Atualiza a cada 10s caso perca conexão sem disparar evento
+setInterval(atualizarStatusNet, 10000); 
 </body>
 </html>
