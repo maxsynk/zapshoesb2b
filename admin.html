@@ -623,8 +623,16 @@ async function abrirPainel() {
   renderLista();
   carregarPixPadrao();
   carregarPendencias(true);
-  carregarNotificacoes();
   carregarManutencao();
+  
+  // Verifica notificações
+  await carregarNotificacoes();
+  const temNaoLida = notificacoes.some(n => !Number(n.is_read));
+  if (temNaoLida) {
+    setTimeout(() => {
+      if (notificacoes.length > 0) abrirModal('modalNotif');
+    }, 1000);
+  }
 }
 async function entrar() {
   const k = $('chaveAdmin').value.trim(), t = $('totpAdmin').value.trim();
@@ -1066,5 +1074,40 @@ if (adminToken) {
 } else $('chaveAdmin').focus();
 </script>
 <!-- ======================= FIM: JAVASCRIPT ======================= -->
+ <script>
+// --- MÁSCARAS AUTOMÁTICAS ---
+function aplicarMascaraTelefone(v) {
+  v = v.replace(/\D/g, ""); if (v.length > 11) v = v.slice(0, 11);
+  if (v.length > 10) return v.replace(/^(\d{2})(\d{5})(\d{4}).*/, "($1) $2-$3");
+  if (v.length > 6) return v.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, "($1) $2-$3");
+  if (v.length > 2) return v.replace(/^(\d{2})(\d{0,5})/, "($1) $2");
+  return v;
+}
+function aplicarMascaraCPF(v) {
+  v = v.replace(/\D/g, "");
+  if (v.length <= 11) return v.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+  if (v.length > 11) return v.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2}).*/, "$1.$2.$3/$4-$5");
+  return v;
+}
+function aplicarMascaraCEP(v) { v = v.replace(/\D/g, ""); return v.replace(/^(\d{5})(\d)/, "$1-$2"); }
+
+document.addEventListener('input', function(e) {
+  if (e.target.tagName === 'INPUT') {
+    const name = (e.target.name || e.target.id || '').toLowerCase();
+    const placeholder = (e.target.placeholder || '').toLowerCase();
+    if (name.includes('tel') || name.includes('whats') || placeholder.includes('(00)')) e.target.value = aplicarMascaraTelefone(e.target.value);
+    else if (name.includes('cpf') || name.includes('cnpj') || placeholder.includes('cpf')) e.target.value = aplicarMascaraCPF(e.target.value);
+    else if (name.includes('cep') || placeholder.includes('00000-000')) e.target.value = aplicarMascaraCEP(e.target.value);
+  }
+});
+
+// --- FACILITAR DIGITAÇÃO DE VALORES ---
+document.addEventListener('focusin', function(e) {
+  if (e.target.type === 'number' || (e.target.name || e.target.id || '').toLowerCase().includes('valor')) {
+    if (e.target.value === '0' || e.target.value === '0.00' || e.target.value === '') e.target.value = '';
+    if (e.target.type === 'number') setTimeout(() => e.target.select(), 10);
+  }
+});
+</script> 
 </body>
 </html>
