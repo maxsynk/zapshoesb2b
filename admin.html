@@ -256,6 +256,10 @@
       <span class="icon"><i class="fas fa-qrcode"></i></span>
       <span>PIX Padrão</span>
     </button>
+    <button class="drawer-item" id="menuPlanos">
+      <span class="icon"><i class="fas fa-tags"></i></span>
+      <span>Planos e Valores</span>
+    </button>
     <button class="drawer-item" id="menuAparencia">
       <span class="icon"><i class="fas fa-palette"></i></span>
       <span>Temas / Aparência</span>
@@ -358,11 +362,11 @@
 
       <div class="secao"><i class="fas fa-id-badge"></i> Assinatura</div>
       <div class="form-grid">
-        <div class="form-row"><label>Plano</label><input type="text" id="fPlano" maxlength="60" list="listaPlanos" placeholder="Ex.: Mensal · 1 usuário"><datalist id="listaPlanos"></datalist></div>
-        <div class="form-row"><label>Valor da mensalidade (R$)</label><input type="number" id="fValor" min="0" step="0.01" value="0"></div>
+        <div class="form-row"><label>Plano</label><select id="fPlano"></select></div>
+        <div class="form-row"><label>Valor do plano (R$)</label><input type="number" id="fValor" min="0" step="0.01" value="0"></div>
         <div class="form-row"><label>Próximo vencimento</label><input type="date" id="fVenc"></div>
       </div>
-      <p class="dica">O número de usuários vem do nome do plano (ex.: "Mensal · 2 usuários" libera 2 usuários). Sem número, vale 1 usuário.</p>
+      <p class="dica">Ao escolher o plano, o valor e o vencimento são preenchidos sozinhos (você ainda pode ajustar antes de salvar). O número de usuários vem do nome do plano. Os valores dos planos são editados em Menu → Planos e Valores.</p>
       <div class="linha-btn">
         <button class="btn btn-secondary btn-sm" type="button" id="btnRenovar"><i class="fas fa-rotate"></i> Renovar +1 mês</button>
         <button class="btn btn-secondary btn-sm" type="button" id="btnHoje"><i class="fas fa-calendar-day"></i> Hoje + 1 mês</button>
@@ -410,6 +414,22 @@
   </div>
 </div>
 <!-- ======================= FIM: MODAL PIX PADRÃO ======================= -->
+
+<!-- ======================= INÍCIO: MODAL PLANOS E VALORES ======================= -->
+<div class="modal-overlay" id="modalPlanos">
+  <div class="modal-box" style="max-width:560px">
+    <div class="modal-head"><h3>Planos e Valores</h3><button class="modal-x" onclick="fecharModal('modalPlanos')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <p class="dica" style="margin-top:0">Os novos valores valem para novas contratações dos clientes e para o preenchimento automático do cadastro. Assinaturas já existentes não mudam até serem renovadas ou editadas.</p>
+      <div id="planosGrade"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" id="btnSalvarPlanos"><i class="fas fa-save"></i> Salvar valores</button>
+      <button class="btn btn-secondary" onclick="fecharModal('modalPlanos')">Cancelar</button>
+    </div>
+  </div>
+</div>
+<!-- ======================= FIM: MODAL PLANOS E VALORES ======================= -->
 
 <!-- ======================= INÍCIO: MODAL REGRAS DE COBRANÇA ======================= -->
 <div class="modal-overlay" id="modalRegras">
@@ -569,14 +589,17 @@ function diasAte(iso) {
   const h = new Date(); h.setHours(0, 0, 0, 0);
   return Math.round((new Date(p[0], p[1] - 1, p[2]) - h) / 86400000);
 }
-function maisUmMes(iso) {
+// Soma n meses a uma data ISO (respeita fim de mês: 31/01 + 1 mês = 28/02)
+function maisMeses(iso, n) {
   const p = String(iso || '').slice(0, 10).split('-').map(Number);
   let y, m, d;
   if (p.length === 3 && !p.some(isNaN)) [y, m, d] = p; else { const h = new Date(); y = h.getFullYear(); m = h.getMonth() + 1; d = h.getDate(); }
-  m += 1; if (m > 12) { m = 1; y += 1; }
+  const total = (m - 1) + n;
+  y += Math.floor(total / 12); m = (total % 12) + 1;
   const dim = new Date(y, m, 0).getDate();
   return hojeISO(new Date(y, m - 1, Math.min(d, dim)));
 }
+const maisUmMes = iso => maisMeses(iso, 1);
 const seatsDe = plano => { const m = String(plano || '').match(/(\d+)\s*usu/i); return m ? Math.max(1, Number(m[1])) : 1; };
 
 // ----- API (sessão por token; a chave só é enviada no login) -----
@@ -619,6 +642,8 @@ async function baixarArquivoAdmin(path, fallbackFilename) {
 function erroLogin(m) { const el = $('loginErro'); el.textContent = m; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 6000); }
 async function abrirPainel() {
   usuarios = await api('/admin/users');
+  await carregarPlanos();
+  syncAdminPrefs();
   $('loginScreen').classList.add('hidden'); $('app').style.display = '';
   renderLista();
   carregarPixPadrao();
@@ -729,7 +754,6 @@ function renderLista() {
     if (f === 'semplano') return st(u) === 'semplano';
     return true;
   });
-  $('listaPlanos').innerHTML = [...new Set(usuarios.map(u => u.plan).filter(Boolean).concat(['Mensal · 1 usuário', 'Mensal · 2 usuários', 'Trimestral · 1 usuário', 'Trimestral · 2 usuários', 'Semestral · 1 usuário', 'Semestral · 2 usuários', 'Anual · 1 usuário', 'Anual · 2 usuários']))].map(p => `<option value="${esc(p)}">`).join('');
   $('lista').innerHTML = rows.length ? rows.map(u => { const s = situacao(u); return `
     <div class="cli${u.status === 'inactive' ? ' inativo' : ''}" onclick="editar('${esc(u.id)}')">
       <div><h4>${esc(u.full_name || u.email)}</h4>
@@ -785,6 +809,63 @@ $('btnUsarPadrao').onclick = () => {
   toast('PIX padrão preenchido.', 'info');
 };
 
+// ----- Planos (valores vêm do servidor e são editáveis em Menu → Planos e Valores) -----
+let planos = null;
+const MESES_CICLO = { mensal: 1, trimestral: 3, semestral: 6, anual: 12 };
+async function carregarPlanos() { try { planos = await api('/admin/plans'); } catch { planos = null; } }
+function listaPlanos() {
+  if (!planos) return [];
+  const out = [];
+  for (const c of Object.keys(MESES_CICLO)) for (const s of [1, 2]) {
+    if (!planos[c]) continue;
+    out.push({ nome: `${planos[c].label} · ${s} usuário${s > 1 ? 's' : ''}`, c, s, valor: Number(planos[c].p[s]) || 0, meses: MESES_CICLO[c] });
+  }
+  return out;
+}
+const planoSelecionado = () => listaPlanos().find(x => x.nome === $('fPlano').value);
+function atualizarRotulosRenovar() {
+  const n = planoSelecionado()?.meses || 1, s = n > 1 ? 'meses' : 'mês';
+  $('btnRenovar').innerHTML = `<i class="fas fa-rotate"></i> Renovar +${n} ${s}`;
+  $('btnHoje').innerHTML = `<i class="fas fa-calendar-day"></i> Hoje + ${n} ${s}`;
+}
+function montarOpcoesPlano(atual = '') {
+  const lista = listaPlanos();
+  let html = '<option value="">Selecione o plano</option>' + lista.map(p => `<option value="${esc(p.nome)}">${esc(p.nome)} — ${money(p.valor)}</option>`).join('');
+  if (atual && !lista.some(p => p.nome === atual)) html += `<option value="${esc(atual)}">${esc(atual)} (personalizado)</option>`;
+  $('fPlano').innerHTML = html;
+  $('fPlano').value = atual || '';
+  atualizarRotulosRenovar();
+}
+// Escolheu o plano: preenche valor e vencimento automaticamente
+$('fPlano').addEventListener('change', () => {
+  const p = planoSelecionado();
+  atualizarRotulosRenovar();
+  if (!p) return;
+  $('fValor').value = p.valor;
+  $('fVenc').value = maisMeses(hojeISO(), p.meses);
+  toast('Valor e vencimento preenchidos conforme o plano. Clique em Salvar.', 'info');
+});
+
+// ----- Tela Planos e Valores -----
+function renderGradePlanos() {
+  $('planosGrade').innerHTML = '<table style="width:100%;border-collapse:separate;border-spacing:8px"><thead><tr><th></th><th style="font-size:11px;text-align:left;color:var(--text-dim)">1 usuário (R$)</th><th style="font-size:11px;text-align:left;color:var(--text-dim)">2 usuários (R$)</th></tr></thead><tbody>'
+    + Object.keys(MESES_CICLO).map(c => `<tr><td style="font-weight:700">${esc(planos[c].label)}</td>`
+      + [1, 2].map(s => `<td><div class="form-row" style="margin:0"><input type="number" min="0.01" step="0.01" data-c="${c}" data-s="${s}" value="${planos[c].p[s]}"></div></td>`).join('') + '</tr>').join('')
+    + '</tbody></table>';
+}
+$('menuPlanos').onclick = async () => {
+  fecharMenuAdmin(); await carregarPlanos();
+  if (!planos) return toast('Não foi possível carregar os planos. Verifique se o Worker v9.2 está publicado.', 'error');
+  renderGradePlanos(); abrirModal('modalPlanos');
+};
+$('btnSalvarPlanos').onclick = async () => {
+  const v = {};
+  document.querySelectorAll('#planosGrade input').forEach(i => { (v[i.dataset.c] ||= {})[i.dataset.s] = Number(i.value); });
+  const btn = $('btnSalvarPlanos'); btn.disabled = true;
+  try { planos = await api('/admin/plans', { method: 'PUT', body: JSON.stringify(v) }); toast('Valores dos planos salvos!'); fecharModal('modalPlanos'); }
+  catch (e) { toast(e.message, 'error'); } finally { btn.disabled = false; }
+};
+
 // ----- Cliente: novo / editar / salvar / excluir -----
 function limparForm() {
   ['fId', 'fNome', 'fEmail', 'fSenha', 'fTel', 'fCpf', 'fPlano', 'fVenc', 'fPixChave', 'fPixNome', 'fBanco', 'fPayload'].forEach(i => $(i).value = '');
@@ -793,7 +874,7 @@ function limparForm() {
   $('btnExcluirCli').style.display = 'none';
 }
 $('btnNovo').onclick = () => {
-  limparForm(); $('mTitulo').textContent = 'Novo cliente';
+  limparForm(); montarOpcoesPlano(''); $('mTitulo').textContent = 'Novo cliente';
   $('lSenha').textContent = 'Senha provisória *'; $('rowStatus').style.display = 'none'; $('blocoReset').style.display = 'none';
   $('dicaSenha').textContent = 'O cliente entra com este e-mail e esta senha e pode trocá-la depois em Configurações → Minha Conta.';
   const p = pixPadrao || {}; if (p.chave) { $('fPixTipo').value = p.tipo || ''; $('fPixChave').value = p.chave; $('fPixNome').value = p.nome || ''; $('fBanco').value = p.banco || ''; $('fPayload').value = p.payload || ''; }
@@ -808,12 +889,17 @@ function editar(id) {
   $('dicaSenha').textContent = 'Deixe a senha em branco para não alterar. Ao trocar a senha ou bloquear, o cliente é desconectado na hora.';
   $('fId').value = u.id; $('fNome').value = u.full_name || ''; $('fEmail').value = u.email || ''; $('fTel').value = u.phone || ''; $('fCpf').value = u.cpf_cnpj || '';
   $('fStatus').value = u.status === 'inactive' ? 'inactive' : 'active';
-  $('fPlano').value = u.plan || ''; $('fValor').value = u.amount || 0; $('fVenc').value = String(u.due_date || '').slice(0, 10);
+  montarOpcoesPlano(u.plan || ''); $('fValor').value = u.amount || 0; $('fVenc').value = String(u.due_date || '').slice(0, 10);
   $('fPixTipo').value = u.pix_key_type || ''; $('fPixChave').value = u.pix_key || ''; $('fPixNome').value = u.pix_name || ''; $('fBanco').value = u.bank || ''; $('fPayload').value = u.pix_payload || '';
   abrirModal('modalCli');
 }
-$('btnRenovar').onclick = () => { $('fVenc').value = maisUmMes($('fVenc').value); toast('Vencimento ajustado. Clique em Salvar.', 'info'); };
-$('btnHoje').onclick = () => { $('fVenc').value = maisUmMes(''); toast('Vencimento ajustado. Clique em Salvar.', 'info'); };
+// Renovar: soma os meses do plano em cima do vencimento atual (se ainda não venceu) ou a partir de hoje
+$('btnRenovar').onclick = () => {
+  const n = planoSelecionado()?.meses || 1, atual = $('fVenc').value;
+  const base = (atual && diasAte(atual) >= 0) ? atual : hojeISO();
+  $('fVenc').value = maisMeses(base, n); toast('Vencimento ajustado. Clique em Salvar.', 'info');
+};
+$('btnHoje').onclick = () => { $('fVenc').value = maisMeses(hojeISO(), planoSelecionado()?.meses || 1); toast('Vencimento ajustado. Clique em Salvar.', 'info'); };
 $('btnSalvar').onclick = async () => {
   const id = $('fId').value, nome = $('fNome').value.trim(), email = $('fEmail').value.trim().toLowerCase(), senha = $('fSenha').value;
   if (!nome) return toast('Informe o nome do cliente.', 'error');
@@ -879,17 +965,20 @@ window.addEventListener('appinstalled', () => { promptInstalar = null; $('btnIns
 $('btnInstalar').onclick = async () => { if (!promptInstalar) return; promptInstalar.prompt(); try { await promptInstalar.userChoice; } catch {} promptInstalar = null; $('btnInstalar').style.display = 'none'; };
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-// ---- Aparência ----
+// ---- Aparência (sincronizada com o servidor: igual no PC e no celular) ----
 async function syncAdminPrefs() {
   if (!adminToken) return;
   try {
     const p = await api('/admin/prefs');
-    if (p?.tema && p.tema !== (localStorage.getItem('zapadmin_tema') || 'auto')) {
-      localStorage.setItem('zapadmin_tema', p.tema);
-      aplicarTema();
+    const local = localStorage.getItem('zapadmin_tema') || 'auto';
+    if (p?.tema) {
+      if (p.tema !== local) { localStorage.setItem('zapadmin_tema', p.tema); aplicarTema(); }
+    } else if (local !== 'auto') {
+      await api('/admin/prefs', { method: 'PUT', body: JSON.stringify({ tema: local }) });
     }
   } catch {}
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncAdminPrefs(); });
 function aplicarTema() {
   const pref = localStorage.getItem('zapadmin_tema') || 'auto';
   const ef = pref === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro') : pref;
@@ -1080,7 +1169,7 @@ $('menuBackupSql').onclick = () => { fecharMenuAdmin(); baixarArquivoAdmin('/adm
 $('btnQuickCsv').onclick = () => baixarArquivoAdmin('/admin/export-csv', 'zapshoes_assinantes.csv');
 $('btnQuickSql').onclick = () => baixarArquivoAdmin('/admin/backup-sql', 'zapshoes_d1_backup.sql');
 
-setInterval(() => { if (adminToken) { carregarPendencias(false); carregarNotificacoes(); } }, 60000);
+setInterval(() => { if (adminToken) { carregarPendencias(false); carregarNotificacoes(); syncAdminPrefs(); } }, 60000);
 // ======================= FIM: JS ADMIN =======================
 
 // ----- Início -----
