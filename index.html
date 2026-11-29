@@ -1270,7 +1270,7 @@ function iniciarApp() {
   clearInterval(sessionTimer); clearInterval(statusTimer);
   sessionTimer = setInterval(updateSessionClock, 30000);
   statusTimer = setInterval(verificarStatus, 30000);
-  irParaAba('dashboard'); resetOrderForm(); loadBrand(); loadAll(); loadMe(); loadAssinatura(); loadNotificacoesCli(); atualizarCardInstalar();
+  irParaAba('dashboard'); resetOrderForm(); loadBrand(); syncPrefsFromServer(); loadAll(); loadMe(); loadAssinatura(); loadNotificacoesCli(); atualizarCardInstalar();
 }
 async function restoreSession() {
   try {
