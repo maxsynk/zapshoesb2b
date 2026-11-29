@@ -1021,10 +1021,30 @@ function aplicarTema() {
   const metaCor = document.querySelector('meta[name="theme-color"]'); if (metaCor) metaCor.setAttribute('content', corBarra);
   document.querySelectorAll('.tema-btn').forEach(b => b.classList.toggle('ativo', b.dataset.tema === pref));
 }
-document.querySelectorAll('.tema-btn').forEach(b => b.addEventListener('click', () => {
-  localStorage.setItem('zap_tema', b.dataset.tema);
+async function syncPrefsFromServer() {
+  if (!token) return;
+  try {
+    const p = await api('/me/prefs');
+    let mudou = false;
+    if (p?.tema && p.tema !== getTema()) {
+      localStorage.setItem('zap_tema', p.tema);
+      mudou = true;
+    }
+    if (p?.whatsapp_app) {
+      localStorage.setItem('zap_whatsapp_app', p.whatsapp_app);
+      if ($('cfgWhatsappApp')) $('cfgWhatsappApp').value = p.whatsapp_app;
+    }
+    if (mudou) aplicarTema();
+  } catch {}
+}
+document.querySelectorAll('.tema-btn').forEach(b => b.addEventListener('click', async () => {
+  const tema = b.dataset.tema;
+  localStorage.setItem('zap_tema', tema);
   aplicarTema();
-  toast('Tema: ' + ({ auto: 'Automático', claro: 'Claro', escuro: 'Escuro', brancopreto: 'Branco com Preto', cinzapreto: 'Cinza com Preto', pretobranco: 'Preto com Branco' })[b.dataset.tema]);
+  toast('Tema: ' + ({ auto: 'Automático', claro: 'Claro', escuro: 'Escuro', brancopreto: 'Branco com Preto', cinzapreto: 'Cinza com Preto', pretobranco: 'Preto com Branco' })[tema]);
+  if (token) {
+    try { await api('/me/prefs', { method: 'PUT', body: JSON.stringify({ tema }) }); } catch {}
+  }
 }));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (getTema() === 'auto') aplicarTema(); });
 
@@ -1032,7 +1052,14 @@ function abrirSuporte(msgExtra) {
   const msg = encodeURIComponent(msgExtra || `Olá! Preciso de suporte no ZAP SHOES CRM (${currentUser?.email || ''}).`);
   window.open(`https://wa.me/${SUPORTE_WHATSAPP}?text=${msg}`, '_blank', 'noopener');
 }
-$('btnSalvarWhatsapp').onclick = () => { localStorage.setItem('zap_whatsapp_app', $('cfgWhatsappApp').value); toast('WhatsApp salvo'); };
+$('btnSalvarWhatsapp').onclick = async () => {
+  const whatsapp_app = $('cfgWhatsappApp').value;
+  localStorage.setItem('zap_whatsapp_app', whatsapp_app);
+  toast('WhatsApp salvo');
+  if (token) {
+    try { await api('/me/prefs', { method: 'PUT', body: JSON.stringify({ whatsapp_app }) }); } catch {}
+  }
+};
 $('cfgWhatsappApp').value = localStorage.getItem('zap_whatsapp_app') || 'desktop';
 $('btnFalarSuporte').onclick = () => abrirSuporte();
 $('drawerSuporte').onclick = () => { fecharSidebar(); abrirSuporte(); };
@@ -1047,6 +1074,7 @@ function brandNameHtml(n) {
 }
 function renderBrand() {
   const box = $('heroBrand');
+  document.title = brand.name ? `${brand.name} — CRM` : 'ZAP SHOES — CRM';
   if (brand.name || brand.sub || brand.logo) {
     const texto = brand.name || brand.sub;
     box.innerHTML = '<div class="brand-lockup">'
