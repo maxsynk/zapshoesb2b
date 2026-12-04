@@ -613,11 +613,11 @@
           <div class="form-row"><label>Fabricante (uso interno)</label><input type="text" id="itFabricante" maxlength="120" placeholder="Quem fabrica este produto"></div>
           <div class="form-row"><label>Modelo do produto *</label><input type="text" id="itModelo" maxlength="160" placeholder="Ex.: Tênis casual"></div>
           <div class="form-row"><label>Cor</label><input type="text" id="itCor" maxlength="80" placeholder="Cor"></div>
-          <div class="form-row"><label>Grade</label><input type="text" id="itGrade" maxlength="80" placeholder="Ex.: 34 ao 39"></div>
-          <div class="form-row"><label>Embalagem</label><input type="text" id="itEmbalagem" maxlength="80" placeholder="Embalagem"></div>
-          <div class="form-row"><label>Quantidade de pares *</label><input type="number" id="itQtd" min="1" step="1" value="1"></div>
-          <div class="form-row"><label>Preço de venda (R$)</label><input type="number" id="itPreco" min="0" step="0.01" value="0"></div>
-          <div class="form-row"><label>Custo de compra (R$) (Fábrica)</label><input type="number" id="itCusto" min="0" step="0.01" value="0"></div>
+          <div class="form-row"><label>Grade</label><select id="itGrade"><option value="">Selecione a grade</option><option value="ALTA">ALTA</option><option value="BAIXA">BAIXA</option><option value="INFANTIL">INFANTIL</option><option value="ESPECIAL">ESPECIAL</option></select></div>
+          <div class="form-row"><label>Embalagem</label><select id="itEmbalagem"><option value="">Selecione a embalagem</option><option value="CAIXA">CAIXA</option><option value="SAQUINHO">SAQUINHO</option><option value="FARDO">FARDO</option><option value="PACOTE">PACOTE</option></select></div>
+          <div class="form-row"><label>Quantidade de pares *</label><input type="number" id="itQtd" min="1" step="1" placeholder="Quantidade"></div>
+          <div class="form-row"><label>Preço de venda (R$)</label><input type="number" id="itPreco" min="0" step="0.01" placeholder="0,00"></div>
+          <div class="form-row"><label>Custo de compra (R$) (Fábrica)</label><input type="number" id="itCusto" min="0" step="0.01" placeholder="0,00"></div>
         </div>
         <div class="form-actions">
           <button class="btn btn-primary" id="btnAddItem" type="button"><i class="fas fa-plus"></i> Adicionar produto ao pedido</button>
@@ -628,14 +628,14 @@
       <!-- Fechamento -->
       <div class="secao-titulo"><i class="fas fa-calculator"></i> Fechamento</div>
       <div class="form-grid">
-        <div class="form-row"><label>Desconto (R$)</label><input type="number" id="ordDesconto" min="0" step="0.01" value="0"></div>
-        <div class="form-row"><label>Frete (R$)</label><input type="number" id="ordFrete" min="0" step="0.01" value="0"></div>
-        <div class="form-row"><label>Total do pedido (R$)</label><input type="number" id="ordTotal" min="0" step="0.01" value="0"></div>
+        <div class="form-row"><label>Desconto (R$)</label><input type="number" id="ordDesconto" min="0" step="0.01" placeholder="0,00"></div>
+        <div class="form-row"><label>Frete (R$)</label><input type="number" id="ordFrete" min="0" step="0.01" placeholder="0,00"></div>
+        <div class="form-row"><label>Total do pedido (R$)</label><input type="number" id="ordTotal" min="0" step="0.01" placeholder="0,00"></div>
       </div>
       <p style="font-size:11px;color:var(--text-dim);margin-bottom:14px"><i class="fas fa-info-circle"></i> O total é calculado automaticamente: soma dos produtos (preço de venda × pares) − desconto + frete. Você também pode ajustar manualmente.</p>
       <div class="secao-titulo"><i class="fas fa-hand-holding-dollar"></i> Pagamento</div>
       <div class="form-grid">
-        <div class="form-row"><label>Valor já pago (R$)</label><input type="number" id="ordPago" min="0" step="0.01" value="0"></div>
+        <div class="form-row"><label>Valor já pago (R$)</label><input type="number" id="ordPago" min="0" step="0.01" placeholder="0,00"></div>
         <div class="form-row"><label>Vencimento do pagamento</label><input type="date" id="ordVencimento"></div>
       </div>
       <div class="form-actions">
@@ -967,6 +967,72 @@ const SUPORTE_WHATSAPP = '5537991580171'; // TROQUE pelo seu WhatsApp de suporte
 let token = '', currentUser = null, clients = [], orders = [], sessionExpiry = 0, sessionTimer = null, statusTimer = null;
 let draftItems = [], editingItem = -1, pdfCtx = null, meState = null;
 const $ = id => document.getElementById(id);
+
+// Rascunhos locais: preserva cadastros/edições interrompidos por bloqueio ou fechamento do aparelho.
+function draftStorageKey(tipo) {
+  const uid = currentUser?.id || currentUser?.user_id || 'sessao';
+  return `zap_autosave_${tipo}_${uid}`;
+}
+function readFields(ids) { return Object.fromEntries(ids.map(id => [id, $(id)?.value ?? ''])); }
+function writeFields(values) {
+  Object.entries(values || {}).forEach(([id, value]) => { const el = $(id); if (el) el.value = value ?? ''; });
+}
+const CLIENT_DRAFT_FIELDS = ['clienteId','cliNome','cliCpf','cliTelefone','cliCep','cliEndereco','cliNumero','cliBairro','cliCidade','cliUf','cliReferencia','cliObs'];
+const ORDER_DRAFT_FIELDS = ['pedidoId','ordCliente','ordTransportadora','ordStatus','ordDesconto','ordFrete','ordTotal','ordPago','ordVencimento'];
+const ITEM_DRAFT_FIELDS = ['itFabricante','itModelo','itCor','itGrade','itEmbalagem','itQtd','itPreco','itCusto'];
+function saveFormDrafts() {
+  if (!token) return;
+  try {
+    const client = readFields(CLIENT_DRAFT_FIELDS);
+    const clientHasData = Object.entries(client).some(([k,v]) => k !== 'clienteId' && String(v).trim() !== '') || !!client.clienteId;
+    if (clientHasData) localStorage.setItem(draftStorageKey('cliente'), JSON.stringify({ fields: client, savedAt: Date.now() }));
+    const order = { fields: readFields(ORDER_DRAFT_FIELDS), itemFields: readFields(ITEM_DRAFT_FIELDS), items: draftItems, editingItem, savedAt: Date.now() };
+    const orderHasData = order.items.length || order.fields.pedidoId || order.fields.ordCliente || order.fields.ordTransportadora || Object.entries(order.itemFields).some(([k,v]) => String(v).trim() !== '') || ['ordDesconto','ordFrete','ordPago','ordVencimento'].some(k => String(order.fields[k] || '').trim() !== '');
+    if (orderHasData) localStorage.setItem(draftStorageKey('pedido'), JSON.stringify(order));
+  } catch (e) { console.warn('Não foi possível salvar o rascunho local:', e); }
+}
+function clearSavedDraft(tipo) { try { localStorage.removeItem(draftStorageKey(tipo)); } catch {} }
+function restoreFormDrafts() {
+  if (!token) return;
+  let restored = [];
+  try {
+    const c = JSON.parse(localStorage.getItem(draftStorageKey('cliente')) || 'null');
+    if (c?.fields) {
+      writeFields(c.fields);
+      if (c.fields.clienteId) $('clienteFormTitulo').innerHTML = '<i class="fas fa-user-pen"></i> Editar Cliente (rascunho recuperado)';
+      else $('clienteFormTitulo').innerHTML = '<i class="fas fa-plus"></i> Cadastrar Cliente (rascunho recuperado)';
+      if (Object.values(c.fields).some(v => String(v || '').trim())) restored.push('cliente');
+    }
+    const o = JSON.parse(localStorage.getItem(draftStorageKey('pedido')) || 'null');
+    if (o) {
+      writeFields(o.fields);
+      populateClientSelect(o.fields?.ordCliente || '');
+      draftItems = Array.isArray(o.items) ? o.items : [];
+      editingItem = Number.isInteger(o.editingItem) ? o.editingItem : -1;
+      writeFields(o.itemFields);
+      if (o.fields?.pedidoId) $('pedidoFormTitulo').innerHTML = '<i class="fas fa-pen-to-square"></i> Editando pedido (rascunho recuperado)';
+      renderDraftItems();
+      if (editingItem >= 0) {
+        $('btnAddItem').innerHTML = '<i class="fas fa-save"></i> Salvar alterações do produto';
+        $('btnCancelItem').style.display = '';
+        $('itemBuilderTitulo').innerHTML = '<i class="fas fa-pen"></i> Edição de produto recuperada';
+      }
+      if (draftItems.length || Object.values(o.itemFields || {}).some(v => String(v || '').trim()) || o.fields?.pedidoId || o.fields?.ordCliente) restored.push('pedido');
+    }
+  } catch (e) { console.warn('Falha ao recuperar rascunho:', e); }
+  if (restored.length) toast('Rascunho recuperado: ' + restored.join(' e ') + '. Continue de onde parou.', 'info');
+}
+let autosaveBound = false;
+function iniciarAutosave() {
+  if (autosaveBound) return; autosaveBound = true;
+  const ids = [...CLIENT_DRAFT_FIELDS, ...ORDER_DRAFT_FIELDS, ...ITEM_DRAFT_FIELDS];
+  ids.forEach(id => { const el = $(id); if (!el) return; el.addEventListener('input', saveFormDrafts); el.addEventListener('change', saveFormDrafts); });
+  window.addEventListener('pagehide', saveFormDrafts);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveFormDrafts(); });
+  window.addEventListener('beforeunload', saveFormDrafts);
+  setInterval(saveFormDrafts, 3000);
+}
+
 const num = v => Number(v) || 0;
 const r2 = v => Math.round(num(v) * 100) / 100;
 const money = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -1270,7 +1336,10 @@ function iniciarApp() {
   clearInterval(sessionTimer); clearInterval(statusTimer);
   sessionTimer = setInterval(updateSessionClock, 30000);
   statusTimer = setInterval(verificarStatus, 30000);
-  irParaAba('dashboard'); resetOrderForm(); loadBrand(); syncPrefsFromServer(); loadAll(); loadMe(); loadAssinatura(); loadNotificacoesCli(); atualizarCardInstalar();
+  irParaAba('dashboard'); resetOrderForm(true); loadBrand(); syncPrefsFromServer();
+  loadAll().then(() => restoreFormDrafts());
+  loadMe(); loadAssinatura(); loadNotificacoesCli(); atualizarCardInstalar();
+  iniciarAutosave();
 }
 async function restoreSession() {
   try {
@@ -1490,6 +1559,7 @@ $('btnSalvarCliente').onclick = async () => {
 function resetClientForm() {
   ['cliNome','cliCpf','cliTelefone','cliCep','cliEndereco','cliNumero','cliBairro','cliCidade','cliUf','cliReferencia','cliObs','clienteId'].forEach(i => $(i).value = '');
   $('clienteFormTitulo').innerHTML = '<i class="fas fa-plus"></i> Cadastrar Cliente';
+  clearSavedDraft('cliente');
 }
 $('btnLimparCliente').onclick = resetClientForm;
 function editClient(id) {
@@ -1499,6 +1569,7 @@ function editClient(id) {
   $('cliCidade').value = c.city || ''; $('cliUf').value = c.state || ''; $('cliReferencia').value = c.reference_point || ''; $('cliObs').value = c.notes || '';
   $('clienteFormTitulo').innerHTML = '<i class="fas fa-user-pen"></i> Editar Cliente';
   const card = abrirCard('cadastro_cliente');
+  saveFormDrafts();
   requestAnimationFrame(() => card && card.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 }
 async function deleteClient(id) {
@@ -1552,7 +1623,8 @@ function populateClientSelect(selected = '') {
 }
 function calculateOrderTotal() {
   const t = orderTotals(draftItems), d = num($('ordDesconto').value), f = num($('ordFrete').value);
-  $('ordTotal').value = Math.max(0, t.sub - d + f).toFixed(2);
+  const temLancamento = draftItems.length > 0 || String($('ordDesconto').value).trim() !== '' || String($('ordFrete').value).trim() !== '';
+  $('ordTotal').value = temLancamento ? Math.max(0, t.sub - d + f).toFixed(2) : '';
 }
 ['ordDesconto', 'ordFrete'].forEach(i => $(i).addEventListener('input', calculateOrderTotal));
 
@@ -1563,7 +1635,7 @@ function readItemFields() {
 }
 function clearItemFields() {
   ['itFabricante', 'itModelo', 'itCor', 'itGrade', 'itEmbalagem'].forEach(i => $(i).value = '');
-  $('itQtd').value = 1; $('itPreco').value = 0; $('itCusto').value = 0;
+  $('itQtd').value = ''; $('itPreco').value = ''; $('itCusto').value = '';
   editingItem = -1;
   $('btnAddItem').innerHTML = '<i class="fas fa-plus"></i> Adicionar produto ao pedido';
   $('btnCancelItem').style.display = 'none';
@@ -1576,7 +1648,7 @@ function commitItem() {
   const editou = editingItem >= 0;
   it.received = editou ? !!draftItems[editingItem].received : false;
   if (editou) draftItems[editingItem] = it; else draftItems.push(it);
-  clearItemFields(); renderDraftItems(); calculateOrderTotal();
+  clearItemFields(); renderDraftItems(); calculateOrderTotal(); saveFormDrafts();
   toast(editou ? 'Produto atualizado no pedido.' : 'Produto adicionado ao pedido.', 'info');
   return true;
 }
@@ -1585,12 +1657,13 @@ $('btnCancelItem').onclick = clearItemFields;
 function editDraftItem(i) {
   const it = draftItems[i]; if (!it) return;
   $('itFabricante').value = it.manufacturer || ''; $('itModelo').value = it.model || ''; $('itCor').value = it.color || '';
-  $('itGrade').value = it.grade || ''; $('itEmbalagem').value = it.packaging || ''; $('itQtd').value = it.qty || 1;
-  $('itPreco').value = it.price || 0; $('itCusto').value = it.cost || 0;
+  $('itGrade').value = it.grade || ''; $('itEmbalagem').value = it.packaging || ''; $('itQtd').value = it.qty ?? '';
+  $('itPreco').value = it.price ?? ''; $('itCusto').value = it.cost ?? '';
   editingItem = i;
   $('btnAddItem').innerHTML = '<i class="fas fa-save"></i> Salvar alterações do produto';
   $('btnCancelItem').style.display = '';
   $('itemBuilderTitulo').innerHTML = '<i class="fas fa-pen"></i> Editando produto ' + (i + 1);
+  saveFormDrafts();
   $('itemBuilder').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 function setDraftReceived(i, el) {
@@ -1602,7 +1675,7 @@ function removeDraftItem(i) {
   if (!confirm('Remover este produto do pedido?')) return;
   draftItems.splice(i, 1);
   if (editingItem >= 0) clearItemFields();
-  renderDraftItems(); calculateOrderTotal();
+  renderDraftItems(); calculateOrderTotal(); saveFormDrafts();
 }
 function renderDraftItems() {
   const box = $('itensLista');
@@ -1721,10 +1794,11 @@ $('btnSalvarPedido').onclick = async () => {
 };
 // ===== FIM: TRECHO A SUBSTITUIR =====
 
-function resetOrderForm() {
+function resetOrderForm(preserveDraft = false) {
   $('pedidoId').value = ''; $('ordTransportadora').value = '';
   draftItems = []; clearItemFields(); renderDraftItems();
-  ['ordDesconto', 'ordFrete', 'ordTotal', 'ordPago'].forEach(i => $(i).value = 0); $('ordVencimento').value = '';
+  ['ordDesconto', 'ordFrete', 'ordTotal', 'ordPago'].forEach(i => $(i).value = ''); $('ordVencimento').value = '';
+  if (!preserveDraft) clearSavedDraft('pedido');
   $('ordStatus').value = 'pending'; populateClientSelect('');
   $('pedidoFormTitulo').innerHTML = '<i class="fas fa-plus"></i> Cadastrar Pedido';
 }
@@ -1742,6 +1816,7 @@ function editOrder(id, focarProduto = false) {
   $('ordStatus').value = o.status || 'pending';
   $('pedidoFormTitulo').innerHTML = '<i class="fas fa-pen-to-square"></i> Editando pedido ' + esc(orderNum(o));
   const card = abrirCard('cadastro_pedido');
+  saveFormDrafts();
   requestAnimationFrame(() => {
     if (focarProduto) {
       $('itemBuilder').scrollIntoView({ behavior: 'smooth', block: 'center' });
