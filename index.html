@@ -1998,9 +1998,10 @@ async function copiarDadosNF() {
   catch { const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Dados NF copiados!'); }
 }
 function enviarDadosNFWhats() {
+  // Dados NF são enviados a quem emite a nota, não necessariamente ao cliente.
+  // Sem telefone na URL, o próprio WhatsApp permite escolher o destinatário.
   const txt = textoDadosNF();
-  const phone = pedidoDadosNFAtual ? findClient(pedidoDadosNFAtual.client_id)?.phone : '';
-  const url = 'https://wa.me/' + (phone ? ('55'+String(phone).replace(/\D/g,'').replace(/^55/,'')) : '') + '?text=' + encodeURIComponent(txt);
+  const url = 'https://wa.me/?text=' + encodeURIComponent(txt);
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
