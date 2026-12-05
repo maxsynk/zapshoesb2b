@@ -333,6 +333,14 @@
   .det-grid .d { background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
   .det-grid .d .k { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px; }
   .det-grid .d .v { font-size: 14px; font-weight: 600; color: var(--text-primary); word-break: break-word; }
+  /* DADOS NF: campos organizados em linhas, com rótulo ao lado do valor */
+  #dadosNFForm { display: flex; flex-direction: column; gap: 9px; margin-bottom: 8px; }
+  #dadosNFForm .nf-row { display: grid; grid-template-columns: minmax(145px, 220px) minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: rgba(0,0,0,0.16); }
+  #dadosNFForm .nf-row label { margin: 0; font-size: 11px; line-height: 1.35; font-weight: 800; letter-spacing: .7px; color: var(--text-secondary); }
+  #dadosNFForm .nf-row input { width: 100%; min-width: 0; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: 14px; outline: none; }
+  #dadosNFForm .nf-row input:focus { border-color: var(--neon); box-shadow: 0 0 0 2px var(--neon-glow); }
+  body.tema-claro #dadosNFForm .nf-row, body.tema-auto[data-tema-efetivo="claro"] #dadosNFForm .nf-row { background: #f7f7f9; }
+  @media (max-width: 560px) { #dadosNFForm .nf-row { grid-template-columns: 1fr; gap: 6px; padding: 10px; } #dadosNFForm .nf-row label { font-size: 10px; } #dadosNFForm .nf-row input { font-size: 16px; } }
   .pdf-frame { width: 100%; height: 62vh; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
   .pdf-aviso { font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin-top: 10px; }
   .pdf-aviso a { color: var(--neon); }
@@ -1962,7 +1970,7 @@ function abrirPedido(id) {
 }
 let pedidoDadosNFAtual = null;
 const CAMPOS_NF = [
-  ['nfDestinatario','NOME DESTINATÁRIO'],['nfCpf','CPF/CNPJ'],['nfRua','RUA'],['nfNumero','Nº'],['nfBairro','BAIRRO'],['nfCidade','CIDADE'],['nfCep','CEP'],['nfEstado','ESTADO'],['nfPares','TOTAL DE PARES'],['nfEmbalagem','VOLUMES (CAIXA/FARDO)'],['nfTransporte','TRANSPORTE (NOME)'],['nfDescricao','DESCRIÇÃO PRODUTO'],['nfValor','VALOR (R$)'],['nfVolumes','VOLUMES']
+  ['nfDestinatario','NOME DESTINATÁRIO'],['nfCpf','CPF/CNPJ'],['nfRua','RUA'],['nfNumero','Nº'],['nfBairro','BAIRRO'],['nfCidade','CIDADE'],['nfCep','CEP'],['nfEstado','ESTADO'],['nfPares','TOTAL DE PARES'],['nfEmbalagem','EMBALAGEM (CAIXA/FARDO)'],['nfTransporte','TRANSPORTE (NOME)'],['nfDescricao','DESCRIÇÃO PRODUTO'],['nfValor','VALOR (R$)'],['nfVolumes','VOLUMES']
 ];
 function abrirDadosNF(id) {
   const o = findOrder(id); if (!o) return;
@@ -1976,7 +1984,7 @@ function abrirDadosNF(id) {
     nfBairro: c.neighborhood || '', nfCidade: c.city || '', nfCep: c.cep || '', nfEstado: c.state || '', nfPares: pares || '',
     nfEmbalagem: embalagens, nfTransporte: o._carrier || '', nfDescricao: descricao || 'Tênis', nfValor: o.total != null ? Number(o.total).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '', nfVolumes: ''
   };
-  $('dadosNFForm').innerHTML = CAMPOS_NF.map(([id,label]) => `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="text" value="${esc(valores[id])}" autocomplete="off"></div>`).join('');
+  $('dadosNFForm').innerHTML = CAMPOS_NF.map(([id,label]) => `<div class="nf-row"><label for="${id}">${label}</label><input id="${id}" type="text" value="${esc(valores[id])}" autocomplete="off"></div>`).join('');
   $('modalDadosNF').classList.add('open');
 }
 function fecharDadosNF() { $('modalDadosNF').classList.remove('open'); }
