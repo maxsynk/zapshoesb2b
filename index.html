@@ -908,7 +908,25 @@
     <div class="modal-foot" id="modalPedidoFoot"></div>
   </div>
 </div>
-<!-- ======================= FIM: MODAL DETALHES DO PEDIDO ======================= -->
+<!-- ======================= INÍCIO: MODAL DETALHES DO CLIENTE ======================= -->
+<div class="modal-overlay" id="modalClienteDetalhes">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="modalClienteTitulo">Dados do cliente</h3><button class="modal-x" onclick="fecharModalClienteDetalhes()" aria-label="Fechar"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body" id="modalClienteBody"></div>
+    <div class="modal-foot" id="modalClienteFoot"></div>
+  </div>
+</div>
+<!-- ======================= FIM: MODAL DETALHES DO CLIENTE ======================= -->
+
+<!-- ======================= INÍCIO: MODAL DADOS NF ======================= -->
+<div class="modal-overlay" id="modalDadosNF">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Dados NF / Transporte</h3><button class="modal-x" onclick="fecharDadosNF()" aria-label="Fechar"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body"><p class="pdf-aviso" style="margin-bottom:14px">Confira e complete os dados. Todos os campos podem ser editados antes de copiar ou enviar.</p><div id="dadosNFForm" class="det-grid"></div></div>
+    <div class="modal-foot"><button class="btn btn-primary" type="button" onclick="copiarDadosNF()"><i class="fas fa-copy"></i> Copiar dados</button><button class="btn btn-whatsapp" type="button" onclick="enviarDadosNFWhats()"><i class="fab fa-whatsapp"></i> Enviar no WhatsApp</button><button class="btn btn-secondary" type="button" onclick="fecharDadosNF()">Fechar</button></div>
+  </div>
+</div>
+<!-- ======================= FIM: MODAL DADOS NF ======================= -->
 
 <!-- ======================= INÍCIO: MODAL PDF ======================= -->
 <div class="modal-overlay" id="modalPdf">
@@ -997,14 +1015,14 @@ function restoreFormDrafts() {
   let restored = [];
   try {
     const c = JSON.parse(localStorage.getItem(draftStorageKey('cliente')) || 'null');
-    if (c?.fields) {
+    if (c?.fields && Date.now() - Number(c.savedAt || 0) < 24 * 60 * 60 * 1000) {
       writeFields(c.fields);
       if (c.fields.clienteId) $('clienteFormTitulo').innerHTML = '<i class="fas fa-user-pen"></i> Editar Cliente (rascunho recuperado)';
       else $('clienteFormTitulo').innerHTML = '<i class="fas fa-plus"></i> Cadastrar Cliente (rascunho recuperado)';
       if (Object.values(c.fields).some(v => String(v || '').trim())) restored.push('cliente');
     }
     const o = JSON.parse(localStorage.getItem(draftStorageKey('pedido')) || 'null');
-    if (o) {
+    if (o && Date.now() - Number(o.savedAt || 0) < 24 * 60 * 60 * 1000) {
       writeFields(o.fields);
       populateClientSelect(o.fields?.ordCliente || '');
       draftItems = Array.isArray(o.items) ? o.items : [];
@@ -1020,6 +1038,7 @@ function restoreFormDrafts() {
       if (draftItems.length || Object.values(o.itemFields || {}).some(v => String(v || '').trim()) || o.fields?.pedidoId || o.fields?.ordCliente) restored.push('pedido');
     }
   } catch (e) { console.warn('Falha ao recuperar rascunho:', e); }
+  try { for (const tipo of ['cliente','pedido']) { const raw=localStorage.getItem(draftStorageKey(tipo)); if (raw && Date.now()-Number(JSON.parse(raw).savedAt||0)>=24*60*60*1000) clearSavedDraft(tipo); } } catch {}
   if (restored.length) toast('Rascunho recuperado: ' + restored.join(' e ') + '. Continue de onde parou.', 'info');
 }
 let autosaveBound = false;
@@ -1595,7 +1614,7 @@ function renderClients() {
   const rows = clients.filter(c => [c.name, c.phone, c.city, c.neighborhood, c.cpf_cnpj].join(' ').toLowerCase().includes(term));
   $('clientCount').textContent = clients.length + (clients.length === 1 ? ' cliente' : ' clientes');
   $('listaClientes').innerHTML = rows.length ? rows.map(c => `
-    <div class="pedido-item"><div class="info">
+    <div class="pedido-item"><div class="info clicavel" onclick="abrirModalCliente('${esc(c.id)}')" title="Clique para ver os dados completos">
       <h4>${esc(c.name)}</h4>
       <div class="meta">
         ${c.cpf_cnpj ? `<span><i class="fas fa-id-card"></i> ${esc(c.cpf_cnpj)}</span>` : ''}
@@ -1611,6 +1630,21 @@ function renderClients() {
       <button class="btn btn-danger btn-sm" onclick="deleteClient('${esc(c.id)}')"><i class="fas fa-trash"></i></button>
     </div></div>`).join('') : '<div class="empty"><h2>Nenhum cliente encontrado</h2></div>';
 }
+function abrirModalCliente(id) {
+  const c = findClient(id); if (!c) return;
+  const campos = [
+    ['Nome', c.name], ['CPF/CNPJ', c.cpf_cnpj], ['Telefone', c.phone], ['CEP', c.cep],
+    ['Rua / Endereço', c.address], ['Número', c.number], ['Bairro', c.neighborhood],
+    ['Cidade', c.city], ['Estado', c.state], ['Ponto de referência', c.reference_point], ['Observações', c.notes]
+  ];
+  $('modalClienteTitulo').textContent = c.name || 'Dados do cliente';
+  $('modalClienteBody').innerHTML = `<div class="det-grid">${campos.map(([k,v]) => `<div class="d"><div class="k">${esc(k)}</div><div class="v" style="white-space:pre-wrap">${esc(v || '—')}</div></div>`).join('')}</div>`;
+  $('modalClienteFoot').innerHTML = `${c.phone ? `<button class="btn btn-whatsapp" onclick="whatsapp('${esc(c.phone)}')"><i class="fab fa-whatsapp"></i> WhatsApp</button>` : ''}<button class="btn btn-secondary" onclick="editClient('${esc(c.id)}');fecharModalClienteDetalhes()"><i class="fas fa-edit"></i> Editar</button><button class="btn btn-secondary" onclick="fecharModalClienteDetalhes()">Fechar</button>`;
+  $('modalClienteDetalhes').classList.add('open');
+}
+function fecharModalClienteDetalhes() { $('modalClienteDetalhes').classList.remove('open'); }
+$('modalClienteDetalhes').addEventListener('click', e => { if (e.target === $('modalClienteDetalhes')) fecharModalClienteDetalhes(); });
+
 $('buscaClientes').addEventListener('input', renderClients);
 $('btnLimparBuscaClientes').onclick = () => { $('buscaClientes').value = ''; renderClients(); };
 // ----- FIM: JS 7 -----
@@ -1861,6 +1895,7 @@ function renderOrders() {
   $('listaPedidos').innerHTML = rows.length ? rows.map(o => orderCard(o,
     `<div class="acoes">
       <button class="btn btn-primary btn-sm" onclick="abrirPedido('${esc(o.id)}')"><i class="fas fa-folder-open"></i> Abrir</button>
+      <button class="btn btn-secondary btn-sm" onclick="abrirDadosNF('${esc(o.id)}')" title="Dados NF"><i class="fas fa-file-invoice"></i> Dados NF</button>
       <button class="btn btn-secondary btn-sm" onclick="gerarPdf('${esc(o.id)}')" title="Gerar PDF"><i class="fas fa-file-pdf"></i></button>
       <button class="btn btn-secondary btn-sm" onclick="repeatOrder('${esc(o.id)}')" title="Repetir pedido"><i class="fas fa-copy"></i></button>
       <button class="btn btn-secondary btn-sm" onclick="editOrder('${esc(o.id)}')" title="Editar"><i class="fas fa-edit"></i></button>
@@ -1915,6 +1950,7 @@ function abrirPedido(id) {
       <div class="lin interno"><span><i class="fas fa-chart-line"></i> Margem estimada (venda − desconto − fábrica) — uso interno</span><span>${money(orderMargin(o))} (${marginPct(o)}%)</span></div>
     </div>`;
   $('modalPedidoFoot').innerHTML = `
+    <button class="btn btn-secondary" onclick="abrirDadosNF('${esc(o.id)}')"><i class="fas fa-file-invoice"></i> Dados NF</button>
     <button class="btn btn-primary" onclick="gerarPdf('${esc(o.id)}')"><i class="fas fa-file-pdf"></i> Gerar PDF</button>
     <button class="btn btn-secondary" onclick="addProductToOrder('${esc(o.id)}')"><i class="fas fa-plus"></i> Adicionar produto</button>
     <button class="btn btn-secondary" onclick="registrarPagamento('${esc(o.id)}')"><i class="fas fa-hand-holding-dollar"></i> Registrar pagamento</button>
@@ -1924,6 +1960,42 @@ function abrirPedido(id) {
     <button class="btn btn-secondary" onclick="fecharModalPedido()"><i class="fas fa-times"></i> Fechar</button>`;
   $('modalPedido').classList.add('open');
 }
+let pedidoDadosNFAtual = null;
+const CAMPOS_NF = [
+  ['nfDestinatario','NOME DESTINATÁRIO'],['nfCpf','CPF/CNPJ'],['nfRua','RUA'],['nfNumero','Nº'],['nfBairro','BAIRRO'],['nfCidade','CIDADE'],['nfCep','CEP'],['nfEstado','ESTADO'],['nfPares','TOTAL DE PARES'],['nfEmbalagem','VOLUMES (CAIXA/FARDO)'],['nfTransporte','TRANSPORTE (NOME)'],['nfDescricao','DESCRIÇÃO PRODUTO'],['nfValor','VALOR (R$)'],['nfVolumes','VOLUMES']
+];
+function abrirDadosNF(id) {
+  const o = findOrder(id); if (!o) return;
+  const c = findClient(o.client_id) || {};
+  pedidoDadosNFAtual = o;
+  const pares = orderTotals(o._items).pairs;
+  const embalagens = [...new Set(o._items.map(i => i.packaging).filter(Boolean))].join(', ');
+  const descricao = [...new Set(o._items.map(i => [i.model, i.color].filter(Boolean).join(' - ')).filter(Boolean))].join('; ');
+  const valores = {
+    nfDestinatario: o.client_name || c.name || '', nfCpf: c.cpf_cnpj || '', nfRua: c.address || '', nfNumero: c.number || '',
+    nfBairro: c.neighborhood || '', nfCidade: c.city || '', nfCep: c.cep || '', nfEstado: c.state || '', nfPares: pares || '',
+    nfEmbalagem: embalagens, nfTransporte: o._carrier || '', nfDescricao: descricao || 'Tênis', nfValor: o.total != null ? Number(o.total).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) : '', nfVolumes: ''
+  };
+  $('dadosNFForm').innerHTML = CAMPOS_NF.map(([id,label]) => `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="text" value="${esc(valores[id])}" autocomplete="off"></div>`).join('');
+  $('modalDadosNF').classList.add('open');
+}
+function fecharDadosNF() { $('modalDadosNF').classList.remove('open'); }
+$('modalDadosNF').addEventListener('click', e => { if (e.target === $('modalDadosNF')) fecharDadosNF(); });
+function textoDadosNF() {
+  return CAMPOS_NF.map(([id,label]) => `${label}: ${$(id)?.value?.trim() || '—'}`).join('\n');
+}
+async function copiarDadosNF() {
+  const txt = textoDadosNF();
+  try { await navigator.clipboard.writeText(txt); toast('Dados NF copiados!'); }
+  catch { const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Dados NF copiados!'); }
+}
+function enviarDadosNFWhats() {
+  const txt = textoDadosNF();
+  const phone = pedidoDadosNFAtual ? findClient(pedidoDadosNFAtual.client_id)?.phone : '';
+  const url = 'https://wa.me/' + (phone ? ('55'+String(phone).replace(/\D/g,'').replace(/^55/,'')) : '') + '?text=' + encodeURIComponent(txt);
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
 function fecharModalPedido() { $('modalPedido').classList.remove('open'); }
 $('modalPedido').addEventListener('click', e => { if (e.target === $('modalPedido')) fecharModalPedido(); });
 // ----- FIM: JS 9 -----
@@ -2485,7 +2557,6 @@ setInterval(() => {
 <!-- ======================= SCRIPTS AUXILIARES ======================= -->
 <script>
 // Status da conexão: atualiza na abertura e quando a conexão muda.
- <script> 
 (function () {
   function atualizarStatusNet() {
     const el = document.getElementById('statusPill');
